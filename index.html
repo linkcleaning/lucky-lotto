@@ -1350,6 +1350,21 @@
 
     /* 가운데 원형 뽑기 버튼 (황금 동전) */
     .draw-zone { display: grid; place-items: center; padding: 6px 0 4px; }
+    .mode-toggle { margin-bottom: 4px; }
+    .mode-toggle button { font-size: .84rem; padding: 7px 14px; white-space: nowrap; }
+    .mode-hint { margin: 0 0 10px; font-size: .74rem; color: var(--mute); text-align: center; min-height: 1.2em; }
+    .bt-open { display: block; width: 100%; margin-top: 8px; border: 1px dashed var(--line); background: none; color: var(--gold); font-size: .82rem; padding: 10px; min-height: 42px; border-radius: 12px; cursor: pointer; }
+    .bt-box { margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line-soft); font-size: .8rem; color: var(--sub); line-height: 1.55; }
+    .bt-box h4 { margin: 0 0 6px; font-family: var(--f-display); font-size: .92rem; color: var(--ink); }
+    .bt-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+    .bt-sum div { text-align: center; padding: 7px 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.04); }
+    .bt-sum b { display: block; font-family: var(--f-num); font-size: 1.05rem; color: var(--mute); }
+    .bt-sum .on b { color: var(--win); }
+    .bt-sum span { font-size: .66rem; }
+    .bt-list { margin: 6px 0 0; padding: 0; list-style: none; max-height: 180px; overflow: auto; }
+    .bt-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 2px; border-top: 1px solid var(--line-soft); }
+    .bt-list li b { color: var(--gold-l); font-weight: 700; }
+    .bt-fine { margin: 8px 0 0; font-size: .7rem; color: var(--mute); }
     .draw-btn {
       position: relative;
       width: 148px;
@@ -1643,6 +1658,11 @@
     </section>
 
     <div class="draw-zone">
+      <div class="cal-toggle mode-toggle" role="radiogroup" aria-label="뽑는 방식 선택">
+        <button type="button" role="radio" data-mode="mine" aria-checked="true">⭐ 내 숫자 넣어서</button>
+        <button type="button" role="radio" data-mode="random" aria-checked="false">🎲 완전 무작위</button>
+      </div>
+      <p class="mode-hint" id="modeHint"></p>
       <button class="draw-btn" id="drawBtn" type="button">
         <span class="draw-ring" aria-hidden="true"></span>
         <span class="draw-eyebrow">LUCKY</span>
@@ -1683,6 +1703,8 @@
       <div id="gameList"></div>
       <div class="legend"><i>★</i> 표시는 내가 입력한 숫자에서 나온 번호예요</div>
       <p class="spread-note" id="spreadNote" hidden></p>
+      <button type="button" class="bt-open" id="btOpen" aria-expanded="false">📊 이 번호를 지난 회차에 대입해 보기 ▾</button>
+      <div class="bt-box" id="btBox" hidden></div>
 
       <div class="save-box">
         <p>구매할 줄은 왼쪽 <b>＋저장</b>을 누르세요. 저장한 줄은 <b>내 번호</b>로 옮겨지고, 추첨이 끝나면 당첨 결과를 자동으로 맞춰봐요. 필요 없는 줄은 오른쪽 <b>✕</b>를 두 번 눌러 지우세요.</p>
@@ -1834,7 +1856,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v43</div>
+    <div class="ver" aria-hidden="true">v44</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2191,6 +2213,7 @@
         renderFinal();
         renderCheck();
         renderPast();
+        renderBacktest();
       }
 
       function renderFinal() {
@@ -2359,7 +2382,58 @@
         btn.disabled = n === 0;
         $('savedLink').hidden = !getTickets().some(t => t.round === r);
         saveLast();
+        renderBacktest();
       }
+
+      /* ---------- 뽑는 방식: 내 숫자 넣어서 / 완전 무작위 ---------- */
+      const KEY_MODE = 'lucky-lotto-mode-v1';
+      let drawMode = store.raw(KEY_MODE) === 'random' ? 'random' : 'mine';
+      function syncMode() {
+        document.querySelectorAll('.mode-toggle [data-mode]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.mode === drawMode)));
+        $('modeHint').textContent = drawMode === 'random'
+          ? '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요'
+          : '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
+        $('inputCard').style.opacity = drawMode === 'random' ? '.55' : '';
+      }
+      document.querySelectorAll('.mode-toggle [data-mode]').forEach(btn => btn.addEventListener('click', () => {
+        drawMode = btn.dataset.mode;
+        store.setRaw(KEY_MODE, drawMode);
+        syncMode();
+        buzz(10);
+      }));
+      syncMode();
+
+      /* ---------- 지난 회차에 대입해 보기 (재미용: 과거 결과일 뿐 예측이 아님) ---------- */
+      let btOpen = false;
+      function renderBacktest() {
+        const btn = $('btOpen'), box = $('btBox');
+        const rounds = Object.keys(draws).map(Number).sort((a, b) => b - a).slice(0, 30);
+        const ok = lastGames.length > 0 && rounds.length > 0;
+        btn.hidden = !ok;
+        if (!ok) { box.hidden = true; return; }
+        btn.setAttribute('aria-expanded', String(btOpen));
+        btn.textContent = btOpen ? '📊 지난 회차 대입 결과 접기 ▴' : `📊 이 번호를 지난 ${rounds.length}회에 대입해 보기 ▾`;
+        box.hidden = !btOpen;
+        if (!btOpen) return;
+        const counts = [0, 0, 0, 0, 0, 0], hits = [];
+        rounds.forEach(rn => {
+          lastGames.forEach((g, gi) => {
+            const rk = rankOf(g, draws[rn]);
+            counts[rk]++;
+            if (rk) hits.push({ rn, gi, rk, n: g.filter(x => draws[rn].numbers.includes(x)).length });
+          });
+        });
+        const tries = rounds.length * lastGames.length;
+        const won = tries - counts[0];
+        const expect = (tries * 0.0238).toFixed(1);
+        box.innerHTML = `<h4>지난 ${rounds.length}회에 대입해 보면</h4>
+          <p>${rounds[rounds.length - 1]}회~${rounds[0]}회 당첨번호에 지금 ${lastGames.length}줄을 그대로 넣어 봤어요 (모두 ${tries}번).</p>
+          <div class="bt-sum">${[1, 2, 3, 4, 5].map(k => `<div class="${counts[k] ? 'on' : ''}"><b>${counts[k]}</b><span>${k}등</span></div>`).join('')}</div>
+          <p>${won ? `<b style="color:var(--win)">${won}번</b> 당첨됐을 번호예요.` : '한 번도 당첨되지 않았을 번호예요.'} 아무 번호나 ${tries}번 넣으면 보통 <b>${expect}번</b>쯤 5등 이상이 나와요.</p>
+          ${hits.length ? `<ul class="bt-list">${hits.map(h => `<li><span>${h.rn}회 · ${'ABCDE'[h.gi]}줄</span><b>${h.rk}등 (${h.n}개${h.rk === 2 ? '+보너스' : ''} 맞음)</b></li>`).join('')}</ul>` : ''}
+          <p class="bt-fine">재미로 보는 기록이에요. 지난 결과는 앞으로의 추첨과 아무 관계가 없고, 어떤 번호든 당첨 확률은 같아요.</p>`;
+      }
+      $('btOpen').addEventListener('click', () => { btOpen = !btOpen; renderBacktest(); });
 
       // 고른 줄을 '내 번호'에 저장하고 오늘의 번호 목록에서 빼기
       function saveGames(indices) {
@@ -2729,7 +2803,8 @@
         if (/\d/.test(numInput.value)) addFromInput();  // 넣기를 안 누른 숫자도 포함
         numInput.blur();
 
-        const items = parseInput(myNums.join(' '));
+        // 완전 무작위를 고르면 내 숫자를 쓰지 않고 1~45를 똑같은 비중으로
+        const items = drawMode === 'random' ? [] : parseInput(myNums.join(' '));
         const { weights, mine } = buildWeights(items, STRENGTH);
         const games = makeGames(weights, mine);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
 
@@ -2759,7 +2834,8 @@
           resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const rect = resultsEl.getBoundingClientRect();
           confetti(window.innerWidth / 2, Math.max(80, rect.top + 40), 36);
-          if (!mine.size) toast('입력한 숫자가 없어 완전 랜덤으로 뽑았어요');
+          if (drawMode === 'random') toast('완전 무작위로 5게임을 뽑았어요');
+          else if (!mine.size) toast('입력한 숫자가 없어 완전 랜덤으로 뽑았어요');
           else if (isRetry) toast('새로운 5게임을 뽑았어요');
           busy = false;
           syncDock();
