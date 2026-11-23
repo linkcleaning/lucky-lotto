@@ -1856,7 +1856,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v44</div>
+    <div class="ver" aria-hidden="true">v45</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2100,26 +2100,45 @@
          내 숫자가 빗나가면 5줄이 한꺼번에 빗나가서, 이제는 내 숫자를 줄마다 나눠 넣고
          나머지 칸도 서로 다른 숫자로 채워 5줄이 서로 다른 숫자 30개를 덮게 해요.
          (한 줄 한 줄의 당첨 확률은 어떤 번호든 같아요. 달라지는 건 '5줄 중 한 줄이라도 맞을 가능성'이에요) */
-      function makeGames(weights, mine) {
+      // 많은 사람이 고르는 흔한 무늬인지: 당첨돼도 여럿이 나눠 갖게 되는 번호라 피함
+      function popularPattern(g) {
+        if (g.every(n => n <= 31)) return true;                                   // 전부 생일 숫자 범위
+        for (let i = 2; i < g.length; i++) if (g[i] - g[i - 1] === 1 && g[i - 1] - g[i - 2] === 1) return true;   // 3연속
+        const d = g[1] - g[0];
+        if (g.every((n, i) => i === 0 || n - g[i - 1] === d)) return true;        // 같은 간격으로 늘어선 번호
+        if (new Set(g.map(n => n % 10)).size <= 2) return true;                   // 끝자리가 거의 같은 번호
+        if (new Set(g.map(n => Math.floor((n - 1) / 10))).size === 1) return true; // 한 줄(같은 십의 자리)에 몰린 번호
+        return false;
+      }
+      function makeGamesOnce(weights, mine) {
         const games = Array.from({ length: GAMES }, () => []);
-        const mineList = weightedOrder([...(mine || [])], n => weights[n]);
-        let seq = mineList.slice(0, GAMES * 3);                       // 한 줄에 내 숫자는 최대 3개
-        if (seq.length && seq.length < GAMES) {                        // 내 숫자가 적으면 줄마다 하나씩은 들어가게 돌려 씀
-          const base = seq.slice();
-          while (seq.length < GAMES) seq.push(base[seq.length % base.length]);
-        }
+        // 내 숫자는 한 번씩만, 줄마다 돌아가며 최대 3개 (같은 숫자를 여러 줄에 넣으면 덮는 숫자가 줄어듦)
+        const seq = weightedOrder([...(mine || [])], n => weights[n]).slice(0, GAMES * 3);
         const start = Math.floor(rand() * GAMES);
-        seq.forEach((n, i) => {
-          const g = games[(start + i) % GAMES];
-          if (g.length < 3 && !g.includes(n)) g.push(n);
-        });
+        seq.forEach((n, i) => games[(start + i) % GAMES].push(n));
         const used = new Set(games.flat());
-        // 남은 칸: 아직 안 쓴 숫자를 서로 겹치지 않게. 32 이상을 조금 더 자주(생일에 안 나오는 숫자라 덜 겹침)
+        // 남은 칸: 아직 안 쓴 숫자를 서로 겹치지 않게.
+        // 내 숫자를 넣는 방식에서는 32 이상을 조금 더 자주(생일에 안 나오는 숫자라 다른 사람과 덜 겹침)
         const rest = [];
         for (let n = MIN; n <= MAX; n++) if (!used.has(n)) rest.push(n);
-        const order = weightedOrder(rest, n => (mine && mine.has(n)) ? 3 : (n >= 32 ? 1.5 : 1));
+        const hasMine = !!(mine && mine.size);
+        const order = weightedOrder(rest, n => (hasMine && mine.has(n)) ? 3 : (hasMine && n >= 32 ? 1.5 : 1));
         games.forEach(g => { while (g.length < PICK && order.length) g.push(order.shift()); });
         return games.map(g => g.sort((a, b) => a - b));
+      }
+      /* 5게임 만들기: '겹치지 않게 나눠 담기'
+         5줄이 서로 다른 숫자 30개를 덮게 해서 '5줄 중 한 줄이라도 맞을 가능성'을 가장 높게 하고,
+         많은 사람이 고르는 흔한 무늬가 나오면 다시 뽑아요(당첨금을 나눌 사람을 줄이려고).
+         한 줄 한 줄의 당첨 확률은 어떤 번호든 같아요. */
+      function makeGames(weights, mine) {
+        let best = null, bestBad = Infinity;
+        for (let t = 0; t < 40; t++) {
+          const games = makeGamesOnce(weights, mine);
+          const bad = games.filter(popularPattern).length;
+          if (bad < bestBad) { best = games; bestBad = bad; }
+          if (!bad) break;
+        }
+        return best;
       }
 
       /* ================= 등수 계산 ================= */
@@ -2391,7 +2410,7 @@
       function syncMode() {
         document.querySelectorAll('.mode-toggle [data-mode]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.mode === drawMode)));
         $('modeHint').textContent = drawMode === 'random'
-          ? '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요'
+          ? '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요 (너무 흔한 무늬만 피해요)'
           : '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
         $('inputCard').style.opacity = drawMode === 'random' ? '.55' : '';
       }
