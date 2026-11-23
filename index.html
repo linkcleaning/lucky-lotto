@@ -694,6 +694,8 @@
     }
     .game-meta { margin-top: 5px; font-size: .74rem; color: var(--sub); text-align: right; }
     .game-meta b { color: var(--gold-l); }
+    .spread-note { margin: 8px 2px 0; padding: 9px 11px; border-radius: 10px; font-size: .76rem; line-height: 1.5; color: var(--sub); background: rgba(212, 175, 55, 0.07); border: 1px solid var(--line-soft); }
+    .spread-note b { color: var(--gold-l); }
     .legend { font-size: .78rem; color: var(--sub); margin: 10px 2px 0; display: flex; gap: 6px; align-items: center; }
     .legend i {
       font-style: normal;
@@ -1680,6 +1682,7 @@
       </div>
       <div id="gameList"></div>
       <div class="legend"><i>★</i> 표시는 내가 입력한 숫자에서 나온 번호예요</div>
+      <p class="spread-note" id="spreadNote" hidden></p>
 
       <div class="save-box">
         <p>구매할 줄은 왼쪽 <b>＋저장</b>을 누르세요. 저장한 줄은 <b>내 번호</b>로 옮겨지고, 추첨이 끝나면 당첨 결과를 자동으로 맞춰봐요. 필요 없는 줄은 오른쪽 <b>✕</b>를 두 번 눌러 지우세요.</p>
@@ -1831,7 +1834,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v42</div>
+    <div class="ver" aria-hidden="true">v43</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2066,16 +2069,35 @@
         }
         return picked.sort((a, b) => a - b);
       }
-      function makeGames(weights) {
-        const games = [], seen = new Set();
-        let guard = 0;
-        while (games.length < GAMES && guard++ < 200) {
-          const g = makeGame(weights), key = g.join('-');
-          if (seen.has(key)) continue;
-          seen.add(key);
-          games.push(g);
+      // 가중치를 반영해 무작위 순서로 늘어놓기
+      function weightedOrder(nums, weightOf) {
+        return nums.map(n => ({ n, k: Math.pow(rand() || 1e-9, 1 / weightOf(n)) })).sort((a, b) => b.k - a.k).map(x => x.n);
+      }
+      /* 5게임 만들기: '겹치지 않게 나눠 담기'
+         예전에는 게임마다 따로 뽑아서 같은 숫자가 여러 줄에 몰렸어요(5줄에 숫자 19개쯤).
+         내 숫자가 빗나가면 5줄이 한꺼번에 빗나가서, 이제는 내 숫자를 줄마다 나눠 넣고
+         나머지 칸도 서로 다른 숫자로 채워 5줄이 서로 다른 숫자 30개를 덮게 해요.
+         (한 줄 한 줄의 당첨 확률은 어떤 번호든 같아요. 달라지는 건 '5줄 중 한 줄이라도 맞을 가능성'이에요) */
+      function makeGames(weights, mine) {
+        const games = Array.from({ length: GAMES }, () => []);
+        const mineList = weightedOrder([...(mine || [])], n => weights[n]);
+        let seq = mineList.slice(0, GAMES * 3);                       // 한 줄에 내 숫자는 최대 3개
+        if (seq.length && seq.length < GAMES) {                        // 내 숫자가 적으면 줄마다 하나씩은 들어가게 돌려 씀
+          const base = seq.slice();
+          while (seq.length < GAMES) seq.push(base[seq.length % base.length]);
         }
-        return games;
+        const start = Math.floor(rand() * GAMES);
+        seq.forEach((n, i) => {
+          const g = games[(start + i) % GAMES];
+          if (g.length < 3 && !g.includes(n)) g.push(n);
+        });
+        const used = new Set(games.flat());
+        // 남은 칸: 아직 안 쓴 숫자를 서로 겹치지 않게. 32 이상을 조금 더 자주(생일에 안 나오는 숫자라 덜 겹침)
+        const rest = [];
+        for (let n = MIN; n <= MAX; n++) if (!used.has(n)) rest.push(n);
+        const order = weightedOrder(rest, n => (mine && mine.has(n)) ? 3 : (n >= 32 ? 1.5 : 1));
+        games.forEach(g => { while (g.length < PICK && order.length) g.push(order.shift()); });
+        return games.map(g => g.sort((a, b) => a - b));
       }
 
       /* ================= 등수 계산 ================= */
@@ -2709,7 +2731,7 @@
 
         const items = parseInput(myNums.join(' '));
         const { weights, mine } = buildWeights(items, STRENGTH);
-        const games = makeGames(weights);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
+        const games = makeGames(weights, mine);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
 
         resultsEl.hidden = true;
         machineCard.hidden = false;
@@ -2722,6 +2744,12 @@
           lastMine = mine;
           $('resultRound').textContent = `${buyingRound()}회 대상`;
           renderGames(lastGames, mine, true);
+          const distinct = new Set(games.flat()).size;
+          const sn = $('spreadNote');
+          sn.innerHTML = `5줄이 <b>서로 다른 숫자 ${distinct}개</b>를 덮도록 겹치지 않게 나눠 담았어요.` +
+            (distinct >= 30 ? ' 이렇게 사면 5줄 중 <b>한 줄이라도 5등 이상</b>이 될 가능성이 약 12%(8번에 1번꼴)로, 숫자가 겹칠 때보다 조금 높아요.' : '') +
+            ' 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.';
+          sn.hidden = false;
           if (!reduceMotion) {
             // 공 애니메이션(0.7초)에서 공이 자리 잡는 시점에 맞춰 '톡'
             lastGames.forEach((g, gi) => g.forEach((_, bi) => sfx.drop(gi * 120 + bi * 70 + 470, bi)));
