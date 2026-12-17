@@ -375,7 +375,8 @@
     }
     /* 숫자 원판 (공 표면에 인쇄된 흰 동그라미) */
     .ball .bf {
-      width: 62%;
+      white-space: nowrap;   /* 작은 공에서 두 자리 숫자가 두 줄로 쪼개지지 않게 */
+      width: 66%;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       display: grid;
@@ -827,7 +828,7 @@
     .tline + .tline { border-top: 1px solid var(--line-soft); }
     .tline .lbl { width: 16px; flex-shrink: 0; font-family: var(--f-num); font-weight: 700; color: var(--mute); font-size: .8rem; text-align: center; }
     .tline .balls { flex: 1; min-width: 0; justify-content: flex-start; gap: 4px; }
-    .tline .ball { flex: 1 1 0; width: auto; height: auto; max-width: 34px; aspect-ratio: 1 / 1; font-size: clamp(.66rem, 3.4vw, .84rem); }
+    .tline .ball { flex: 1 1 0; width: auto; height: auto; max-width: 34px; aspect-ratio: 1 / 1; font-size: clamp(.6rem, 3vw, .8rem); letter-spacing: -0.04em; }
     .line-x {
       flex: 0 0 auto;
       min-width: 30px;
@@ -1856,7 +1857,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v45</div>
+    <div class="ver" aria-hidden="true">v46</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -3209,7 +3210,7 @@
             if (draw) {
               const r = rankOf(g, draw);
               const hitN = g.filter(n => win.has(n)).length;
-              const bon = r === 2 ? '+보너스' : '';
+              const bon = r === 2 ? '+보' : '';
               badge.className = `badge two r${r}`;
               badge.innerHTML = `<b>${r ? r + '등' : '낙첨'}</b><i>${hitN}개${bon} 맞음</i>`;
             } else {

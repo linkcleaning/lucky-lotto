@@ -95,7 +95,7 @@ How to test without a real ticket:
 - Open https://linkcleaning.github.io/lucky-lotto/store/review-qr.html on another screen.
 - In the app tap "산 로또 QR 찍고 당첨 확인" (Scan ticket QR) and scan a sample code.
   · Round 1247 sample: shows the result immediately (5th and 4th prize lines).
-  · Round 1248 sample: saved as "before draw"; a notification is scheduled for after the draw.
+  · "Upcoming draw" sample (the page always shows the next round): saved as "before draw"; a notification is scheduled for after the draw.
 - You can also use "사진에서 불러오기" (load from photo) or "용지 번호 직접 입력" (manual entry).
 
 Privacy: no account, no tracking, no analytics, no ads. All data is stored only on the device. Camera is used only to read the ticket QR.

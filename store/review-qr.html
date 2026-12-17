@@ -9,7 +9,15 @@ img{width:100%;max-width:300px;image-rendering:pixelated}figcaption{font-size:14
 <p>Open this page on another screen and scan a code with <b>“산 로또 QR 찍고 당첨 확인” (Scan ticket QR)</b> in the app. These codes use the same text format printed on Korean Lotto 6/45 paper tickets. They are samples only and are not real tickets.</p>
 <div class="grid">
 <figure><img src="review-qr-1247.png" alt="Sample QR round 1247"><figcaption><b>Round 1247 (already drawn)</b><br>Shows the result immediately: line A = 5th prize (3 matches), line B = 4th prize (4 matches).</figcaption></figure>
-<figure><img src="review-qr-1248.png" alt="Sample QR round 1248"><figcaption><b>Round 1248 (upcoming draw)</b><br>Saved as “추첨 전 (before draw)”. The app schedules one local notification for after the Saturday draw.</figcaption></figure>
+<figure><img id="nextQr" src="qr/next-1255.png" alt="Sample QR for the upcoming round"><figcaption><b>Round <span id="nextNo">1255</span> (upcoming draw)</b><br>Saved as “추첨 전 (before draw)”. The app schedules one local notification for after the Saturday draw.</figcaption></figure>
 </div>
 <p style="font-size:14px;color:#555">The app has no purchase, payment, or betting features. All data stays on the device.</p>
+<script>
+// 다음 추첨 회차를 계산해 그 회차용 샘플 QR을 보여 줌 (토요일 20:00 KST 판매 마감 이후에는 다음 주 회차)
+(function(){var W=7*864e5,D1=Date.UTC(2002,11,7,11,35),now=Date.now();
+var drawn=Math.floor((now-D1)/W)+1,next=drawn+1;
+var close=D1+(next-1)*W-35*6e4; if(now>=close) next++;
+if(next<1255||next>1360) return;
+document.getElementById('nextQr').src='qr/next-'+next+'.png';document.getElementById('nextNo').textContent=next;})();
+</script>
 </body></html>
