@@ -1556,7 +1556,7 @@
       padding: 10px 24px calc(30px + env(safe-area-inset-bottom));
     }
 
-    body.spinning .mascot, body.spinning .bubble { opacity: 0; pointer-events: none; transform: translateX(30px); transition: opacity .2s, transform .25s; }
+    body.spinning .mascot, body.spinning .bubble, body.sub-tab .mascot, body.sub-tab .bubble { opacity: 0; pointer-events: none; transform: translateX(30px); transition: opacity .2s, transform .25s; }
     body.typing .mascot, body.typing .bubble { opacity: 0; pointer-events: none; transform: scale(.6); transition: opacity .2s, transform .2s; }
 
     @media (min-width: 600px) {
@@ -1857,7 +1857,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v46</div>
+    <div class="ver" aria-hidden="true">v47</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -3589,6 +3589,7 @@
           $(views[k]).hidden = k !== name;
           if (tabs[k]) $(tabs[k]).setAttribute('aria-selected', String(k === name));
         });
+        document.body.classList.toggle('sub-tab', name !== 'gen');   // 내 번호·지난 번호에서는 다람쥐가 글자를 가려서 숨김
         if (name !== 'check') clearInterval(cdTimer);
         if (name === 'check') renderCheck();
         if (name === 'past') renderPast();
