@@ -1921,7 +1921,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v52</div>
+    <div class="ver" aria-hidden="true">v53</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2007,6 +2007,7 @@
 
       /* ================= 기본 상수 ================= */
       const MIN = 1, MAX = 45, PICK = 6, GAMES = 5;
+      const STRENGTH = 5; // 내 숫자 가중치 (기본 1 대비 6배)
       const KEY_INPUT = 'lucky-lotto-input-v1';
       const KEY_TICKETS = 'lucky-lotto-tickets-v1';
       const KEY_MANUAL = 'lucky-lotto-manual-draws-v1';
@@ -2507,7 +2508,8 @@
         let hint = '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
         if (drawMode === 'random') hint = '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요 (너무 흔한 무늬만 피해요)';
         if (drawMode === 'wheel') {
-          const k = buildWeights(parseInput(myNums.join(' ')), STRENGTH).mine.size;
+          let k = 0;
+          try { k = buildWeights(parseInput(myNums.join(' ')), STRENGTH).mine.size; } catch (e) {}   // 안내 글 때문에 앱이 멈추지 않게
           const v = Math.min(10, Math.max(8, k));
           hint = `번호 ${v}개로 ${WHEELS[v].length}줄을 짜요. 그 ${v}개 중 3개가 나오면 5등 한 줄은 꼭 나와요(확률을 높이는 건 아니에요)` +
             (k < 8 ? ` (내 숫자 ${k}개 + 무작위 ${8 - k}개)` : k > 10 ? ' (내 숫자 중 10개만 사용)' : '');
@@ -2827,7 +2829,6 @@
         $('retryBtn').disabled = busy;
       }
 
-      const STRENGTH = 5; // 내 숫자 가중치 (기본 1 대비 6배)
 
       /* ---------- 추첨 효과음 (Web Audio로 직접 합성) ----------
          드럼 회전: 낮은 모터·바람 소리 + 플라스틱 공끼리 부딪히는 '딸깍' 소리를 무작위로
