@@ -1352,6 +1352,25 @@
     /* 가운데 원형 뽑기 버튼 (황금 동전) */
     .draw-zone { display: grid; place-items: center; padding: 6px 0 4px; }
     .mode-toggle { margin-bottom: 4px; }
+    .past-toggle { display: grid; margin: 0 0 12px; }
+    .past-toggle button, .stats-range button { font-size: .84rem; padding: 7px 8px; white-space: nowrap; }
+    .stats-range { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 4px; }
+    .st-h { margin: 18px 0 8px; font-family: var(--f-display); font-size: .95rem; color: var(--gold-l); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .st-h small { font-family: var(--f-body, inherit); font-weight: 400; font-size: .7rem; color: var(--mute); }
+    .st-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .st-cell { display: grid; justify-items: center; gap: 3px; font-size: .68rem; color: var(--sub); }
+    .st-cell .ball { width: 100%; max-width: 40px; height: auto; aspect-ratio: 1 / 1; font-size: clamp(.72rem, 3.6vw, .95rem); }
+    .st-cell b { color: var(--ink); font-family: var(--f-num); }
+    .st-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+    .st-n { position: relative; border-radius: 8px; padding: 5px 0 4px; text-align: center; background: rgba(212, 175, 55, calc(var(--heat) * .5 + .04)); border: 1px solid var(--line-soft); }
+    .st-n b { display: block; font-family: var(--f-num); font-size: .82rem; color: var(--ink); }
+    .st-n span { font-size: .6rem; color: var(--sub); }
+    .st-bars { display: grid; gap: 6px; }
+    .st-bar { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: 8px; font-size: .76rem; color: var(--sub); }
+    .st-bar i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--gold), var(--gold-l)); min-width: 2px; }
+    .st-bar em { font-style: normal; text-align: right; font-family: var(--f-num); color: var(--ink); }
+    .st-note { margin: 6px 0 0; font-size: .74rem; color: var(--sub); line-height: 1.5; }
+    .more-link + .more-link { margin-top: 2px; }
     .mode-toggle button { font-size: .84rem; padding: 7px 14px; white-space: nowrap; }
     .mode-hint { margin: 0 0 10px; font-size: .74rem; color: var(--mute); text-align: center; min-height: 1.2em; }
     .bt-open { display: block; width: 100%; margin-top: 8px; border: 1px dashed var(--line); background: none; color: var(--gold); font-size: .82rem; padding: 10px; min-height: 42px; border-radius: 12px; cursor: pointer; }
@@ -1612,7 +1631,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabGen" aria-selected="true" aria-controls="viewGen">번호 뽑기</button>
       <button class="tab" role="tab" id="tabCheck" aria-selected="false" aria-controls="viewCheck">저장한 번호<span class="count" id="tabCount" hidden>0</span></button>
-      <button class="tab" role="tab" id="tabPast" aria-selected="false" aria-controls="viewPast">지난 번호</button>
+      <button class="tab" role="tab" id="tabPast" aria-selected="false" aria-controls="viewPast">당첨·통계</button>
     </nav>
   </header>
 
@@ -1624,6 +1643,7 @@
       <div class="when" id="finalWhen"></div>
       <div class="balls" id="finalBalls"></div>
       <button class="more-link" id="finalMore" type="button">지난 당첨번호 모두 보기 ›</button>
+      <button class="more-link" id="finalStats" type="button">📊 많이 나온 번호 통계 보기 ›</button>
     </section>
 
     <button class="qr-cta qr-home" id="qrCtaHome" type="button">
@@ -1843,7 +1863,26 @@
   <!-- ================= 지난 당첨번호 ================= -->
   <main id="viewPast" role="tabpanel" aria-labelledby="tabPast" hidden>
     <button class="home-link" type="button" data-home><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>홈으로</button>
-    <section class="panel">
+    <div class="cal-toggle past-toggle" role="radiogroup" aria-label="보기 선택">
+      <button type="button" role="radio" data-past="list" aria-checked="true">회차별 당첨번호</button>
+      <button type="button" role="radio" data-past="stats" aria-checked="false">📊 번호 통계</button>
+    </div>
+    <section class="panel" id="statsPanel" hidden>
+      <div style="text-align:center">
+        <div class="eyebrow">NUMBER STATS</div>
+        <h3 class="panel-title" style="margin-top:6px">번호 통계</h3>
+        <p class="panel-sub" id="statsSub">불러오는 중이에요</p>
+      </div>
+      <div class="cal-toggle stats-range" role="radiogroup" aria-label="기간 선택">
+        <button type="button" role="radio" data-range="0" aria-checked="true">전체</button>
+        <button type="button" role="radio" data-range="52" aria-checked="false">최근 1년</button>
+        <button type="button" role="radio" data-range="10" aria-checked="false">최근 10회</button>
+      </div>
+      <div id="statsBody"></div>
+      <p class="bt-fine" style="margin-top:16px">지난 추첨을 정리한 참고 자료예요. 많이 나온 숫자가 다음에 더 잘 나오는 것은 아니며, 어떤 번호든 당첨 확률은 같아요.</p>
+      <a class="btn btn-line ext-link" id="officialLink" href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener" style="display:flex;width:100%;height:auto;min-height:46px;margin-top:14px;padding:10px 12px;text-align:center;line-height:1.4;font-size:.86rem;text-decoration:none">판매점·1등 배출점은 동행복권 공식 사이트에서 ↗</a>
+    </section>
+    <section class="panel" id="pastPanel">
       <div style="text-align:center">
         <div class="eyebrow">WINNING NUMBERS</div>
         <h3 class="panel-title" style="margin-top:6px">회차별 당첨번호</h3>
@@ -1857,7 +1896,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v48</div>
+    <div class="ver" aria-hidden="true">v49</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2454,6 +2493,97 @@
           <p class="bt-fine">재미로 보는 기록이에요. 지난 결과는 앞으로의 추첨과 아무 관계가 없고, 어떤 번호든 당첨 확률은 같아요.</p>`;
       }
       $('btOpen').addEventListener('click', () => { btOpen = !btOpen; renderBacktest(); });
+
+      /* ---------- 번호 통계 (지난 추첨 정리: 참고용, 예측 아님) ---------- */
+      const ALL_URL = 'data/all.json';
+      const ALL_REMOTE = 'https://linkcleaning.github.io/lucky-lotto/data/all.json';
+      let allRows = null, allLoading = null, statsRange = 0, pastMode = 'list';
+      function loadAll() {
+        if (allLoading) return allLoading;
+        allLoading = (async () => {
+          let rows = [];
+          try {
+            let res = null;
+            if (APP) { try { res = await fetch(ALL_REMOTE + '?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' }); } catch (e) { res = null; } }
+            if (!res || !res.ok) res = await fetch(ALL_URL, { cache: 'no-cache' });
+            if (res.ok) rows = ((await res.json()).rows || []).filter(x => Array.isArray(x) && x.length === 8 && x.slice(1).every(n => n >= 1 && n <= 45));
+          } catch (e) {}
+          const by = {};
+          rows.forEach(x => { by[x[0]] = x; });
+          Object.values(draws).forEach(d => { by[d.round] = [d.round, ...d.numbers, d.bonus]; });   // 최신 회차·직접 입력분 보태기
+          allRows = Object.keys(by).map(Number).sort((a, b) => a - b).map(k => by[k]);
+          if (!rows.length) allLoading = null;   // 못 받았으면 다음에 다시 시도
+          return allRows;
+        })();
+        return allLoading;
+      }
+      async function renderStats() {
+        if ($('statsPanel').hidden) return;
+        const all = await loadAll();
+        const rows = statsRange ? all.slice(-statsRange) : all;
+        const body = $('statsBody');
+        if (!rows.length) { $('statsSub').textContent = '당첨번호 자료를 아직 받지 못했어요'; body.innerHTML = ''; return; }
+        const n = rows.length, last = all[all.length - 1][0];
+        $('statsSub').textContent = `${rows[0][0]}회 ~ ${rows[n - 1][0]}회 · ${n}개 회차 기준 (보너스 번호 제외)`;
+        const cnt = new Array(46).fill(0), lastSeen = new Array(46).fill(0);
+        const odd = new Array(7).fill(0), zone = [0, 0, 0, 0, 0];
+        let sum = 0; const sums = [];
+        rows.forEach(x => {
+          const nums = x.slice(1, 7);
+          let o = 0, sm = 0;
+          nums.forEach(v => { cnt[v]++; if (v % 2) o++; sm += v; zone[Math.min(4, Math.floor((v - 1) / 10))]++; });
+          odd[o]++; sum += sm; sums.push(sm);
+        });
+        all.forEach(x => x.slice(1, 7).forEach(v => { lastSeen[v] = x[0]; }));
+        const order = [...Array(45)].map((_, i) => i + 1).sort((a, b) => cnt[b] - cnt[a] || a - b);
+        const max = cnt[order[0]] || 1, min = cnt[order[44]];
+        const cell = (v, label) => `<div class="st-cell" data-b="${v}"></div>`;
+        const rowOf = (list) => `<div class="st-row">${list.map(v => cell(v)).join('')}</div>`;
+        const gone = [...Array(45)].map((_, i) => i + 1).sort((a, b) => lastSeen[a] - lastSeen[b]).slice(0, 6);
+        const topOdd = odd.indexOf(Math.max(...odd));
+        sums.sort((a, b) => a - b);
+        const q = (p) => sums[Math.min(sums.length - 1, Math.floor(sums.length * p))];
+        const zl = ['1~10', '11~20', '21~30', '31~40', '41~45'], zt = n * 6;
+        body.innerHTML = `
+          <div class="st-h">가장 많이 나온 번호 <small>나온 횟수</small></div>${rowOf(order.slice(0, 6))}
+          <div class="st-h">가장 적게 나온 번호 <small>나온 횟수</small></div>${rowOf(order.slice(-6).reverse())}
+          <div class="st-h">가장 오래 안 나온 번호 <small>${last}회 기준 · 몇 회째</small></div><div class="st-row" id="stGone">${gone.map(v => cell(v)).join('')}</div>
+          <div class="st-h">1~45 번호별 나온 횟수 <small>진할수록 많이 나옴</small></div>
+          <div class="st-grid">${[...Array(45)].map((_, i) => i + 1).map(v => `<div class="st-n" style="--heat:${max === min ? 0 : ((cnt[v] - min) / (max - min)).toFixed(2)}"><b>${v}</b><span>${cnt[v]}회</span></div>`).join('')}</div>
+          <div class="st-h">구간별 비율</div>
+          <div class="st-bars">${zone.map((z, i) => `<div class="st-bar"><span>${zl[i]}</span><i style="width:${(z / Math.max(...zone) * 100).toFixed(0)}%"></i><em>${(z / zt * 100).toFixed(1)}%</em></div>`).join('')}</div>
+          <p class="st-note">41~45는 숫자가 5개뿐이라 비율이 낮게 나와요.</p>
+          <div class="st-h">홀수·짝수</div>
+          <div class="st-bars">${odd.map((c, o) => `<div class="st-bar"><span>홀${o} : 짝${6 - o}</span><i style="width:${(c / Math.max(...odd) * 100).toFixed(0)}%"></i><em>${(c / n * 100).toFixed(1)}%</em></div>`).join('')}</div>
+          <p class="st-note">가장 흔한 조합은 <b style="color:var(--ink)">홀수 ${topOdd}개 · 짝수 ${6 - topOdd}개</b>였어요.</p>
+          <div class="st-h">번호 6개의 합</div>
+          <p class="st-note">평균 <b style="color:var(--ink)">${(sum / n).toFixed(0)}</b> · 절반의 회차가 <b style="color:var(--ink)">${q(.25)}~${q(.75)}</b> 사이였어요 (가장 작은 합 ${sums[0]}, 가장 큰 합 ${sums[sums.length - 1]}).</p>`;
+        body.querySelectorAll('.st-cell').forEach(el => {
+          const v = Number(el.dataset.b);
+          el.appendChild(ballEl(v));
+          const t = document.createElement('span');
+          t.innerHTML = el.parentElement.id === 'stGone' ? `<b>${last - lastSeen[v]}</b>회째` : `<b>${cnt[v]}</b>회`;
+          el.appendChild(t);
+        });
+      }
+      function setPastMode(m) {
+        pastMode = m === 'stats' ? 'stats' : 'list';
+        document.querySelectorAll('.past-toggle [data-past]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.past === pastMode)));
+        $('statsPanel').hidden = pastMode !== 'stats';
+        $('pastPanel').hidden = pastMode === 'stats';
+        if (pastMode === 'stats') renderStats(); else renderPast();
+      }
+      document.querySelectorAll('.past-toggle [data-past]').forEach(b => b.addEventListener('click', () => setPastMode(b.dataset.past)));
+      document.querySelectorAll('.stats-range [data-range]').forEach(b => b.addEventListener('click', () => {
+        statsRange = Number(b.dataset.range);
+        document.querySelectorAll('.stats-range [data-range]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+        renderStats();
+      }));
+      $('finalStats').addEventListener('click', () => { showTab('past'); setPastMode('stats'); });
+      $('finalMore').addEventListener('click', () => setPastMode('list'));
+      if (APP) $('officialLink').addEventListener('click', (e) => {
+        if (has('Browser')) { e.preventDefault(); NP.Browser.open({ url: e.currentTarget.href }).catch(() => {}); }
+      });
 
       // 고른 줄을 '내 번호'에 저장하고 오늘의 번호 목록에서 빼기
       function saveGames(indices) {
@@ -3589,7 +3719,7 @@
           $(views[k]).hidden = k !== name;
           if (tabs[k]) $(tabs[k]).setAttribute('aria-selected', String(k === name));
         });
-        document.body.classList.toggle('sub-tab', name !== 'gen');   // 내 번호·지난 번호에서는 다람쥐가 글자를 가려서 숨김
+        document.body.classList.toggle('sub-tab', name !== 'gen');   // 저장한 번호·당첨·통계에서는 다람쥐가 글자를 가려서 숨김
         if (name !== 'check') clearInterval(cdTimer);
         if (name === 'check') renderCheck();
         if (name === 'past') renderPast();
@@ -3603,7 +3733,7 @@
       document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => showTab('gen')));
 
       function renderPast() {
-        if ($('viewPast').hidden) return;
+        if ($('viewPast').hidden || $('pastPanel').hidden) return;
         const rounds = Object.keys(draws).map(Number).sort((a, b) => b - a);
         const list = $('pastList');
         list.innerHTML = '';
