@@ -1611,7 +1611,7 @@
     <p>나에게 의미 있는 숫자로 뽑고, 구매한 번호는 회차별로 확인하세요</p>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabGen" aria-selected="true" aria-controls="viewGen">번호 뽑기</button>
-      <button class="tab" role="tab" id="tabCheck" aria-selected="false" aria-controls="viewCheck">내 번호<span class="count" id="tabCount" hidden>0</span></button>
+      <button class="tab" role="tab" id="tabCheck" aria-selected="false" aria-controls="viewCheck">저장한 번호<span class="count" id="tabCount" hidden>0</span></button>
       <button class="tab" role="tab" id="tabPast" aria-selected="false" aria-controls="viewPast">지난 번호</button>
     </nav>
   </header>
@@ -1708,9 +1708,9 @@
       <div class="bt-box" id="btBox" hidden></div>
 
       <div class="save-box">
-        <p>구매할 줄은 왼쪽 <b>＋저장</b>을 누르세요. 저장한 줄은 <b>내 번호</b>로 옮겨지고, 추첨이 끝나면 당첨 결과를 자동으로 맞춰봐요. 필요 없는 줄은 오른쪽 <b>✕</b>를 두 번 눌러 지우세요.</p>
+        <p>구매할 줄은 왼쪽 <b>＋저장</b>을 누르세요. 저장한 줄은 <b>저장한 번호</b> 탭으로 옮겨지고, 추첨이 끝나면 당첨 결과를 자동으로 맞춰봐요. 필요 없는 줄은 오른쪽 <b>✕</b>를 두 번 눌러 지우세요.</p>
         <button class="btn btn-line" id="saveBtn" style="width:100%">선택한 5게임 저장</button>
-        <button class="save-done-link" id="savedLink" type="button" hidden>내 번호에서 저장한 번호 보기 ›</button>
+        <button class="save-done-link" id="savedLink" type="button" hidden>저장한 번호 보러 가기 ›</button>
       </div>
       <button class="btn btn-gold btn-deepgold" id="retryBtn" type="button" style="margin-top:10px">✨ 행운 번호 뽑기</button>
       <button class="btn btn-kakao" id="shareBtn" style="width:100%;margin-top:10px">💬 이 번호 카톡으로 보내기</button>
@@ -1824,7 +1824,7 @@
         <h3 class="panel-title">당첨 대조 집계</h3>
         <p class="panel-sub" id="rankSub"></p>
         <table class="rank">
-          <thead><tr><th>등위</th><th>당첨 조건</th><th>내 번호</th></tr></thead>
+          <thead><tr><th>등위</th><th>당첨 조건</th><th>저장한 줄</th></tr></thead>
           <tbody id="rankBody"></tbody>
         </table>
         <div class="rank-foot" id="rankFoot"></div>
@@ -1857,7 +1857,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v47</div>
+    <div class="ver" aria-hidden="true">v48</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2342,7 +2342,7 @@
           pick.className = 'pick';
           pick.type = 'button';
           pick.innerHTML = '<span class="ck">＋</span>저장';
-          pick.setAttribute('aria-label', `${'ABCDE'[gi]}게임을 내 번호에 저장`);
+          pick.setAttribute('aria-label', `${'ABCDE'[gi]}게임을 저장한 번호에 넣기`);
           pick.addEventListener('click', () => saveGames([gi]));
           const body = document.createElement('div');
           body.className = 'game-body';
@@ -2483,11 +2483,11 @@
           lastGames = lastGames.filter((_, i) => !idx.includes(i));
           if (lastGames.length) {
             renderGames(lastGames, lastMine, false);
-            toast(`${games.length}게임을 내 번호에 저장했어요`);
+            toast(`${games.length}게임을 '저장한 번호'에 넣었어요`);
           } else {
             gameListEl.innerHTML = '';
             resultsEl.hidden = true;
-            toast(`${round}회 번호를 모두 내 번호에 저장했어요`);
+            toast(`${round}회 번호를 모두 '저장한 번호'에 넣었어요`);
             if (idx.length > 1) showTab('check');   // '모두 저장'이면 내 번호로 바로 이동
           }
           updateSaveBtn();
@@ -3090,7 +3090,7 @@
           <p class="panel-sub">추첨일 ${fmtDate(round)} 오후 8시 35분</p>
           <div class="pending">
             <div class="big" id="countdown">${before ? '' : '집계 중'}</div>
-            <p>${before ? '추첨까지 남은 시간이에요. 끝나면 내 번호를 자동으로 맞춰봐요'
+            <p>${before ? '추첨까지 남은 시간이에요. 끝나면 저장한 번호를 자동으로 맞춰봐요'
               : (drawsLoaded ? '당첨번호가 아직 올라오지 않았어요. 잠시 후 다시 열거나 직접 입력해 주세요' : '당첨번호를 불러오는 중이에요')}</p>
           </div>`;
         if (before) tickCountdown(drawAt);
@@ -3618,10 +3618,10 @@
           row.className = 'past-row' + (myCount[r] ? ' mine' : '');
           if (myCount[r]) {
             row.type = 'button';
-            row.setAttribute('aria-label', `${r}회 내 번호 ${myCount[r]}게임 결과 보기`);
+            row.setAttribute('aria-label', `${r}회 저장한 번호 ${myCount[r]}게임 결과 보기`);
             row.addEventListener('click', () => { checkRound = r; showTab('check'); });
           }
-          row.innerHTML = `<div class="ph"><span class="rn">${r}회<span class="dt">${fmtDate(r)}${d.manual ? ' · 직접 입력' : ''}</span></span>${myCount[r] ? `<span class="my">내 번호 ${myCount[r]}줄 ›</span>` : ''}</div>`;
+          row.innerHTML = `<div class="ph"><span class="rn">${r}회<span class="dt">${fmtDate(r)}${d.manual ? ' · 직접 입력' : ''}</span></span>${myCount[r] ? `<span class="my">저장 ${myCount[r]}줄 ›</span>` : ''}</div>`;
           appendDrawBalls(row, d);
           list.appendChild(row);
         });
