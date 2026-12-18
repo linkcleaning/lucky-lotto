@@ -693,7 +693,21 @@
       70%  { transform: translateX(3px) scale(1.06); opacity: 1; }
       100% { transform: none; opacity: 1; }
     }
-    .game-meta { margin-top: 5px; font-size: .74rem; color: var(--sub); text-align: right; }
+    .game-meta { margin-top: 5px; font-size: .74rem; color: var(--sub); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ov { font-size: .66rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-soft); white-space: nowrap; }
+    .ov::before { content: "●"; margin-right: 4px; font-size: .6rem; }
+    .ov-lo { color: #7fe0a0; border-color: rgba(127, 224, 160, .4); }
+    .ov-mid { color: var(--gold-l); }
+    .ov-mid2 { color: #f0b35e; }
+    .ov-hi { color: #ff8f8f; border-color: rgba(255, 143, 143, .4); }
+    .cmp-open { border: none; background: none; color: var(--gold); font-size: .76rem; padding: 6px 10px; min-height: 32px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; margin: -6px 0 6px; }
+    .cmp-box { width: 100%; margin: 0 0 12px; display: grid; gap: 8px; text-align: left; }
+    .cmp { padding: 10px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line-soft); font-size: .76rem; color: var(--sub); line-height: 1.5; cursor: pointer; }
+    .cmp.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+    .cmp h5 { margin: 0 0 3px; font-family: var(--f-display); font-size: .9rem; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; }
+    .cmp h5 em { font-style: normal; font-family: var(--f-num); color: var(--gold-l); font-size: .8rem; white-space: nowrap; }
+    .cmp b { color: var(--ink); }
+    .cmp-fine { font-size: .68rem; color: var(--mute); line-height: 1.5; margin: 0; text-align: center; }
     .game-meta b { color: var(--gold-l); }
     .spread-note { margin: 8px 2px 0; padding: 9px 11px; border-radius: 10px; font-size: .76rem; line-height: 1.5; color: var(--sub); background: rgba(212, 175, 55, 0.07); border: 1px solid var(--line-soft); }
     .spread-note b { color: var(--gold-l); }
@@ -1687,6 +1701,13 @@
         <button type="button" role="radio" data-mode="wheel" aria-checked="false">🛡 보장 조합</button>
       </div>
       <p class="mode-hint" id="modeHint"></p>
+      <button type="button" class="cmp-open" id="cmpOpen" aria-expanded="false">세 가지 방식 비교해 보기 ▾</button>
+      <div class="cmp-box" id="cmpBox" hidden>
+        <div class="cmp" data-pick="mine"><h5>⭐ 내 숫자 <em>5줄 · 약 12%</em></h5>내 숫자(생일·차량번호)를 줄마다 나눠 넣고, 5줄이 <b>서로 다른 숫자 30개</b>를 덮어요. 한 줄이라도 맞을 가능성이 가장 높은 방식이에요. 생일 숫자가 많으면 남들과 조금 겹칠 수 있어요.</div>
+        <div class="cmp" data-pick="random"><h5>🎲 무작위 <em>5줄 · 약 12%</em></h5>내 숫자 없이 1~45에서 고르게 뽑아요. 마찬가지로 30개를 덮고, 많은 사람이 고르는 흔한 무늬를 피해서 <b>당첨금을 나눌 가능성이 가장 낮아요.</b></div>
+        <div class="cmp" data-pick="wheel"><h5>🛡 보장 조합 <em>4줄 · 약 6%</em></h5>번호 8~10개를 정해 4·7·10줄로 짜요. 그 번호 중 <b>3개가 나오면 5등 한 줄은 반드시</b> 나오고, 많이 맞으면 여러 줄이 함께 당첨돼요. 대신 번호를 몰아 담아서 한 줄이라도 맞을 가능성은 낮아요(7줄 약 8% · 10줄 약 11%).</div>
+        <p class="cmp-fine">%는 '산 줄 중 한 줄이라도 5등 이상'이 될 가능성이에요. 어느 방식이든 한 줄의 1등 확률은 814만 분의 1로 같아요.</p>
+      </div>
       <button class="draw-btn" id="drawBtn" type="button">
         <span class="draw-ring" aria-hidden="true"></span>
         <span class="draw-eyebrow">LUCKY</span>
@@ -1726,6 +1747,7 @@
       </div>
       <div id="gameList"></div>
       <div class="legend"><i>★</i> 표시는 내가 입력한 숫자에서 나온 번호예요</div>
+      <div class="legend" style="align-items:flex-start;line-height:1.5"><span class="ov ov-lo" style="flex:none">덜 겹침</span><span>남들이 덜 고르는 번호일수록 1~3등 당첨금을 나눌 사람이 적어요 (추정 · 당첨 확률과는 무관)</span></div>
       <p class="spread-note" id="spreadNote" hidden></p>
       <button type="button" class="bt-open" id="btOpen" aria-expanded="false">📊 이 번호를 지난 회차에 대입해 보기 ▾</button>
       <div class="bt-box" id="btBox" hidden></div>
@@ -1899,7 +1921,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v50</div>
+    <div class="ver" aria-hidden="true">v51</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2152,6 +2174,15 @@
         if (new Set(g.map(n => n % 10)).size <= 2) return true;                   // 끝자리가 거의 같은 번호
         if (new Set(g.map(n => Math.floor((n - 1) / 10))).size === 1) return true; // 한 줄(같은 십의 자리)에 몰린 번호
         return false;
+      }
+      /* 겹침 점수(추정): 다른 사람들이 많이 고르는 번호일수록 1~3등에 당첨됐을 때 당첨금을 나눌 사람이 많아져요.
+         해외 연구에서 확인된 선호(생일 숫자 1~31, 행운의 7, 줄지어 선 번호)를 기준으로 한 추정이고,
+         한국 구매 자료로 계산한 값은 아니에요. 당첨 확률과는 관계없어요. */
+      function overlapOf(g) {
+        const high = g.filter(n => n >= 32).length;
+        if (popularPattern(g)) return { level: 'hi', label: '겹치기 쉬움', why: high ? '줄지어 선 번호·비슷한 끝자리처럼 많이 고르는 무늬' : '전부 31 이하(생일 숫자 범위)' };
+        if (high >= 3 && !g.includes(7)) return { level: 'lo', label: '덜 겹침', why: `32 이상 숫자 ${high}개` };
+        return { level: 'mid', label: '보통', why: `32 이상 숫자 ${high}개` + (g.includes(7) ? ' · 행운의 7 포함' : '') };
       }
       function makeGamesOnce(weights, mine) {
         const games = Array.from({ length: GAMES }, () => []);
@@ -2445,12 +2476,12 @@
           });
           brow.appendChild(rm);
           body.appendChild(brow);
-          if (mine.size) {
-            const meta = document.createElement('div');
-            meta.className = 'game-meta';
-            meta.innerHTML = mineCount ? `내 숫자 <b>${mineCount}개</b> 포함` : '이번 게임은 완전 랜덤';
-            body.appendChild(meta);
-          }
+          const meta = document.createElement('div');
+          meta.className = 'game-meta';
+          const ov = overlapOf(g);
+          meta.innerHTML = `<span class="ov ov-${ov.level}" title="${ov.why}">${ov.label}</span>` +
+            (mine.size ? `<span>${mineCount ? `내 숫자 <b>${mineCount}개</b> 포함` : '이번 게임은 완전 랜덤'}</span>` : '');
+          body.appendChild(meta);
           row.appendChild(body);
           gameListEl.appendChild(row);
         });
@@ -2472,6 +2503,7 @@
       let drawMode = ['random', 'wheel'].includes(store.raw(KEY_MODE)) ? store.raw(KEY_MODE) : 'mine';
       function syncMode() {
         document.querySelectorAll('.mode-toggle [data-mode]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.mode === drawMode)));
+        document.querySelectorAll('.cmp[data-pick]').forEach(c => c.classList.toggle('on', c.dataset.pick === drawMode));
         let hint = '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
         if (drawMode === 'random') hint = '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요 (너무 흔한 무늬만 피해요)';
         if (drawMode === 'wheel') {
@@ -2490,6 +2522,15 @@
         buzz(10);
       }));
       syncMode();
+      $('cmpOpen').addEventListener('click', () => {
+        const open = $('cmpBox').hidden;
+        $('cmpBox').hidden = !open;
+        $('cmpOpen').setAttribute('aria-expanded', String(open));
+        $('cmpOpen').textContent = open ? '비교 접기 ▴' : '세 가지 방식 비교해 보기 ▾';
+      });
+      document.querySelectorAll('.cmp[data-pick]').forEach(c => c.addEventListener('click', () => {
+        document.querySelector(`.mode-toggle [data-mode="${c.dataset.pick}"]`).click();
+      }));
 
       /* ---------- 지난 회차에 대입해 보기 (재미용: 과거 결과일 뿐 예측이 아님) ---------- */
       let btOpen = false;
