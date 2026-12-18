@@ -83,7 +83,7 @@ jobs:
             sleep 1
             xcrun simctl spawn "$UDID" defaults write $BID CapacitorStorage.shot -string $k
             xcrun simctl launch "$UDID" $BID
-            if [ $k = 2 ]; then sleep 16; else sleep 10; fi
+            if [ $k = 2 ]; then sleep 18; else sleep 14; fi   # 느린 맥에서도 화면이 뜬 뒤에 찍히게 넉넉히
             xcrun simctl io "$UDID" screenshot --type=png "shots/ios-$k.png"
           done
           ls -la shots
