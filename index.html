@@ -1371,7 +1371,9 @@
     .st-bar em { font-style: normal; text-align: right; font-family: var(--f-num); color: var(--ink); }
     .st-note { margin: 6px 0 0; font-size: .74rem; color: var(--sub); line-height: 1.5; }
     .more-link + .more-link { margin-top: 2px; }
-    .mode-toggle button { font-size: .84rem; padding: 7px 14px; white-space: nowrap; }
+    .mode-toggle { grid-template-columns: repeat(3, auto); }
+    .mode-toggle button { font-size: .82rem; padding: 7px 10px; white-space: nowrap; }
+    .mode-hint { max-width: 330px; margin-left: auto; margin-right: auto; line-height: 1.45; }
     .mode-hint { margin: 0 0 10px; font-size: .74rem; color: var(--mute); text-align: center; min-height: 1.2em; }
     .bt-open { display: block; width: 100%; margin-top: 8px; border: 1px dashed var(--line); background: none; color: var(--gold); font-size: .82rem; padding: 10px; min-height: 42px; border-radius: 12px; cursor: pointer; }
     .bt-box { margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line-soft); font-size: .8rem; color: var(--sub); line-height: 1.55; }
@@ -1680,8 +1682,9 @@
 
     <div class="draw-zone">
       <div class="cal-toggle mode-toggle" role="radiogroup" aria-label="뽑는 방식 선택">
-        <button type="button" role="radio" data-mode="mine" aria-checked="true">⭐ 내 숫자 넣어서</button>
-        <button type="button" role="radio" data-mode="random" aria-checked="false">🎲 완전 무작위</button>
+        <button type="button" role="radio" data-mode="mine" aria-checked="true">⭐ 내 숫자</button>
+        <button type="button" role="radio" data-mode="random" aria-checked="false">🎲 무작위</button>
+        <button type="button" role="radio" data-mode="wheel" aria-checked="false">🛡 보장 조합</button>
       </div>
       <p class="mode-hint" id="modeHint"></p>
       <button class="draw-btn" id="drawBtn" type="button">
@@ -1896,7 +1899,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v49</div>
+    <div class="ver" aria-hidden="true">v50</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2170,6 +2173,25 @@
          5줄이 서로 다른 숫자 30개를 덮게 해서 '5줄 중 한 줄이라도 맞을 가능성'을 가장 높게 하고,
          많은 사람이 고르는 흔한 무늬가 나오면 다시 뽑아요(당첨금을 나눌 사람을 줄이려고).
          한 줄 한 줄의 당첨 확률은 어떤 번호든 같아요. */
+      /* 보장 조합(휠링): 번호 v개를 고르면, 그중 어떤 3개가 당첨번호에 들어가도 그 3개가 함께 든 줄이 반드시 있도록 짠 표.
+         해외에서 쓰는 lottery wheel(covering design) 방식이고, 아래 표는 모든 3개 조합을 덮는지 전수 검사한 것.
+         당첨 확률을 높이는 게 아니라 '맞았을 때 놓치지 않게' 짜는 방식이에요. */
+      const WHEELS = {
+        8: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8],[3,4,5,6,7,8]],
+        9: [[1,2,3,7,8,9],[1,3,4,5,7,9],[2,3,4,5,6,8],[1,2,4,5,7,8],[1,3,6,7,8,9],[2,4,5,6,8,9],[1,2,4,5,6,7]],
+        10: [[1,2,3,5,9,10],[2,4,6,7,8,9],[1,3,4,5,6,7],[2,3,4,5,8,10],[1,6,7,8,9,10],[2,3,5,6,7,10],[3,5,6,7,8,9],[1,2,4,6,9,10],[1,3,4,5,8,9],[1,2,4,7,8,10]]
+      };
+      function makeWheel(weights, mine) {
+        let pool = weightedOrder([...(mine || [])], n => weights[n]).slice(0, 10);
+        if (pool.length < 8) {
+          const rest = [];
+          for (let n = MIN; n <= MAX; n++) if (!pool.includes(n)) rest.push(n);
+          pool = pool.concat(weightedOrder(rest, () => 1).slice(0, 8 - pool.length));
+        }
+        pool = weightedOrder(pool, () => 1);   // 표의 자리에 무작위로 배치
+        const games = WHEELS[pool.length].map(line => line.map(i => pool[i - 1]).sort((a, b) => a - b));
+        return { games, pool: pool.slice().sort((a, b) => a - b) };
+      }
       function makeGames(weights, mine) {
         let best = null, bestBad = Infinity;
         for (let t = 0; t < 40; t++) {
@@ -2322,6 +2344,7 @@
       }
       let chipsOpen = false;
       function renderNums() {
+        try { syncMode(); } catch (e) {}   // 보장 조합 안내(번호 개수·줄 수) 새로 고침
         const box = $('parsedBox'), chips = $('parsedChips'), more = $('chipsMore');
         chips.innerHTML = '';
         if (!myNums.length) { box.hidden = true; return; }
@@ -2381,7 +2404,7 @@
           pick.className = 'pick';
           pick.type = 'button';
           pick.innerHTML = '<span class="ck">＋</span>저장';
-          pick.setAttribute('aria-label', `${'ABCDE'[gi]}게임을 저장한 번호에 넣기`);
+          pick.setAttribute('aria-label', `${'ABCDEFGHIJ'[gi]}게임을 저장한 번호에 넣기`);
           pick.addEventListener('click', () => saveGames([gi]));
           const body = document.createElement('div');
           body.className = 'game-body';
@@ -2410,7 +2433,7 @@
           rm.className = 'line-x game-x';
           rm.type = 'button';
           rm.textContent = '✕';
-          rm.setAttribute('aria-label', `${'ABCDE'[gi]}게임 지우기`);
+          rm.setAttribute('aria-label', `${'ABCDEFGHIJ'[gi]}게임 지우기`);
           rm.addEventListener('click', () => {
             if (!rm.classList.contains('armed')) {
               rm.classList.add('armed');
@@ -2446,12 +2469,18 @@
 
       /* ---------- 뽑는 방식: 내 숫자 넣어서 / 완전 무작위 ---------- */
       const KEY_MODE = 'lucky-lotto-mode-v1';
-      let drawMode = store.raw(KEY_MODE) === 'random' ? 'random' : 'mine';
+      let drawMode = ['random', 'wheel'].includes(store.raw(KEY_MODE)) ? store.raw(KEY_MODE) : 'mine';
       function syncMode() {
         document.querySelectorAll('.mode-toggle [data-mode]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.mode === drawMode)));
-        $('modeHint').textContent = drawMode === 'random'
-          ? '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요 (너무 흔한 무늬만 피해요)'
-          : '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
+        let hint = '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
+        if (drawMode === 'random') hint = '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요 (너무 흔한 무늬만 피해요)';
+        if (drawMode === 'wheel') {
+          const k = buildWeights(parseInput(myNums.join(' ')), STRENGTH).mine.size;
+          const v = Math.min(10, Math.max(8, k));
+          hint = `번호 ${v}개로 ${WHEELS[v].length}줄을 짜요. 그 ${v}개 중 3개가 나오면 5등 한 줄은 꼭 나와요(확률을 높이는 건 아니에요)` +
+            (k < 8 ? ` (내 숫자 ${k}개 + 무작위 ${8 - k}개)` : k > 10 ? ' (내 숫자 중 10개만 사용)' : '');
+        }
+        $('modeHint').textContent = hint;
         $('inputCard').style.opacity = drawMode === 'random' ? '.55' : '';
       }
       document.querySelectorAll('.mode-toggle [data-mode]').forEach(btn => btn.addEventListener('click', () => {
@@ -2489,7 +2518,7 @@
           <p>${rounds[rounds.length - 1]}회~${rounds[0]}회 당첨번호에 지금 ${lastGames.length}줄을 그대로 넣어 봤어요 (모두 ${tries}번).</p>
           <div class="bt-sum">${[1, 2, 3, 4, 5].map(k => `<div class="${counts[k] ? 'on' : ''}"><b>${counts[k]}</b><span>${k}등</span></div>`).join('')}</div>
           <p>${won ? `<b style="color:var(--win)">${won}번</b> 당첨됐을 번호예요.` : '한 번도 당첨되지 않았을 번호예요.'} 아무 번호나 ${tries}번 넣으면 보통 <b>${expect}번</b>쯤 5등 이상이 나와요.</p>
-          ${hits.length ? `<ul class="bt-list">${hits.map(h => `<li><span>${h.rn}회 · ${'ABCDE'[h.gi]}줄</span><b>${h.rk}등 (${h.n}개${h.rk === 2 ? '+보너스' : ''} 맞음)</b></li>`).join('')}</ul>` : ''}
+          ${hits.length ? `<ul class="bt-list">${hits.map(h => `<li><span>${h.rn}회 · ${'ABCDEFGHIJ'[h.gi]}줄</span><b>${h.rk}등 (${h.n}개${h.rk === 2 ? '+보너스' : ''} 맞음)</b></li>`).join('')}</ul>` : ''}
           <p class="bt-fine">재미로 보는 기록이에요. 지난 결과는 앞으로의 추첨과 아무 관계가 없고, 어떤 번호든 당첨 확률은 같아요.</p>`;
       }
       $('btOpen').addEventListener('click', () => { btOpen = !btOpen; renderBacktest(); });
@@ -2956,7 +2985,8 @@
         // 완전 무작위를 고르면 내 숫자를 쓰지 않고 1~45를 똑같은 비중으로
         const items = drawMode === 'random' ? [] : parseInput(myNums.join(' '));
         const { weights, mine } = buildWeights(items, STRENGTH);
-        const games = makeGames(weights, mine);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
+        const wheel = drawMode === 'wheel' ? makeWheel(weights, mine) : null;
+        const games = wheel ? wheel.games : makeGames(weights, mine);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
 
         resultsEl.hidden = true;
         machineCard.hidden = false;
@@ -2971,7 +3001,9 @@
           renderGames(lastGames, mine, true);
           const distinct = new Set(games.flat()).size;
           const sn = $('spreadNote');
-          sn.innerHTML = `5줄이 <b>서로 다른 숫자 ${distinct}개</b>를 덮도록 겹치지 않게 나눠 담았어요.` +
+          if (wheel) sn.innerHTML = `<b>보장 번호 ${wheel.pool.length}개</b>: ${wheel.pool.join(' · ')}<br>이 중 <b>어떤 3개가 당첨번호에 나와도</b> 그 3개가 함께 든 줄이 반드시 있어서 5등(3개 일치) 한 줄은 꼭 나오도록 ${games.length}줄을 짰어요. ` +
+            `${games.length}줄을 모두 사야 보장이 돼요.<br><b>꼭 알아두세요</b>: 당첨 확률을 높이는 방법이 아니에요. 번호를 ${wheel.pool.length}개에 몰아 담기 때문에 한 줄이라도 5등 이상이 될 가능성은 약 <b>${{ 8: '5.9', 9: '8.4', 10: '11.3' }[wheel.pool.length]}%</b>로, 같은 ${games.length}줄을 겹치지 않게 나눠 살 때(약 ${{ 8: '9.5', 9: '16', 10: '21' }[wheel.pool.length]}%)보다 낮아요. 대신 내 번호가 3개 이상 맞으면 여러 줄이 함께 당첨될 수 있어요.`;
+          else sn.innerHTML = `5줄이 <b>서로 다른 숫자 ${distinct}개</b>를 덮도록 겹치지 않게 나눠 담았어요.` +
             (distinct >= 30 ? ' 이렇게 사면 5줄 중 <b>한 줄이라도 5등 이상</b>이 될 가능성이 약 12%(8번에 1번꼴)로, 숫자가 겹칠 때보다 조금 높아요.' : '') +
             ' 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.';
           sn.hidden = false;
@@ -2984,7 +3016,8 @@
           resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const rect = resultsEl.getBoundingClientRect();
           confetti(window.innerWidth / 2, Math.max(80, rect.top + 40), 36);
-          if (drawMode === 'random') toast('완전 무작위로 5게임을 뽑았어요');
+          if (wheel) toast(`보장 조합 ${games.length}줄을 짰어요`);
+          else if (drawMode === 'random') toast('완전 무작위로 5게임을 뽑았어요');
           else if (!mine.size) toast('입력한 숫자가 없어 완전 랜덤으로 뽑았어요');
           else if (isRetry) toast('새로운 5게임을 뽑았어요');
           busy = false;
@@ -3025,7 +3058,7 @@
       /* ---------- 카톡 보내기 ---------- */
       function resultText() {
         const r = buyingRound();
-        const lines = lastGames.map((g, i) => `${'ABCDE'[i]}  ${g.map(n => String(n).padStart(2, '0')).join('  ')}`);
+        const lines = lastGames.map((g, i) => `${'ABCDEFGHIJ'[i]}  ${g.map(n => String(n).padStart(2, '0')).join('  ')}`);
         let text = `🍀 행운로또 생성기 · ${r}회 추천 번호\n\n` + lines.join('\n') + '\n\n1등 가즈아! 🏆';
         if (location.protocol.startsWith('http')) text += '\n' + location.origin + location.pathname;
         return text;
