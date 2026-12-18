@@ -21,8 +21,8 @@
     3: function () { window.__ll.setCheckRound(S.round); window.__ll.showTab('check'); top(); },  // 내 번호 · 당첨 확인
     4: function () { window.__ll.setCheckRound(S.round); window.__ll.showTab('check'); setTimeout(function () { to('#ticketList', 140); }, 300); }, // 줄마다 결과
     5: function () { window.__ll.showQR(S.qr); },                                         // QR 결과
-    6: function () { window.__ll.showTab('past'); top(); },                                // 지난 번호
-    7: function () { to('#luckCard', 60); }                                                // 재미로 보는 운
+    6: function () { window.__ll.showTab('past'); window.__ll.setPastMode('stats'); setTimeout(function () { to('#statsPanel', 70); }, 1200); },   // 번호 통계
+    7: function () { var c = q('#cmpOpen'); if (c) c.click(); setTimeout(function () { to('.draw-zone', 70); }, 300); }   // 세 가지 방식 비교
   };
   // CI가 장면 번호를 기기 저장소(UserDefaults: CapacitorStorage.shot)에 써 두고 앱을 다시 켜요
   function sceneNo() {

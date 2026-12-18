@@ -13,14 +13,14 @@
 - 개인정보처리방침 URL: https://linkcleaning.github.io/lucky-lotto/privacy.html
 
 ## 프로모션 텍스트 (170자)
-산 로또 용지 QR만 찍으면 번호가 저장되고, 토요일 추첨이 끝나면 몇 등인지 자동으로 맞춰드려요. 회차별 당첨 결과와 지난 당첨번호도 한눈에!
+산 로또 용지 QR만 찍으면 번호가 저장되고, 추첨이 끝나면 몇 등인지 자동으로 맞춰드려요. 1회부터 전체 번호 통계와 세 가지 번호 뽑기 방식도 담았어요.
 
 ## 키워드 (100자)
-로또,로또QR,당첨확인,당첨번호,로또번호,번호관리,회차,QR스캔,추첨알림,로또645,번호추천,행운번호,복권결과
+로또,로또QR,당첨확인,당첨번호,로또번호,번호관리,번호통계,QR스캔,추첨알림,로또645,번호생성,행운번호,복권결과
 
 ## 설명
 산 로또, 아직도 번호를 하나하나 맞춰보세요?
-행운로또는 로또 용지의 QR 코드를 찍어 내 번호를 저장하고, 매주 추첨 결과와 자동으로 맞춰 보는 로또 번호 관리 앱이에요.
+행운로또는 로또 용지의 QR 코드를 찍어 번호를 저장하고, 매주 추첨 결과와 자동으로 맞춰 보는 로또 번호 관리 앱이에요.
 
 ■ 용지 QR 한 번이면 끝
 · 자동·반자동·수동 용지 모두 QR을 찍으면 회차와 번호가 바로 저장돼요
@@ -33,13 +33,17 @@
 · 1등~5등 당첨 집계를 표로 정리해 드려요
 · 토요일 추첨이 끝나면 "결과가 나왔어요" 알림을 보내드려요
 
-■ 지난 당첨번호
-· 최근 회차별 당첨번호와 보너스 번호를 확인할 수 있어요
+■ 당첨번호와 번호 통계
+· 회차별 당첨번호와 보너스 번호를 확인할 수 있어요
+· 1회부터 전체 회차 기준으로 많이 나온 번호, 적게 나온 번호, 오래 안 나온 번호를 정리했어요
+· 번호별 나온 횟수, 구간·홀짝 비율, 번호 합계를 전체·최근 1년·최근 10회로 볼 수 있어요
 
-■ 나만의 숫자로 번호 뽑기
-· 가족 생일, 차량번호처럼 나에게 의미 있는 숫자를 넣으면 그 숫자가 들어간 번호 5게임을 뽑아드려요
-· 마음에 드는 줄만 골라 저장하고, 필요 없는 줄은 지울 수 있어요
-· 뽑은 번호를 카카오톡·문자로 바로 보낼 수 있어요
+■ 세 가지 번호 뽑기
+· 내 숫자: 가족 생일·차량번호처럼 의미 있는 숫자를 줄마다 나눠 넣고, 5줄이 서로 다른 숫자 30개를 덮도록 겹치지 않게 뽑아요
+· 무작위: 1~45에서 고르게 뽑고, 많은 사람이 고르는 흔한 무늬는 피해요
+· 보장 조합: 번호 8~10개를 정하면, 그중 3개가 나왔을 때 3개 일치 줄이 반드시 한 줄 나오도록 조합표를 짜 드려요
+· 줄마다 남들과 얼마나 겹칠지(추정)를 표시하고, 뽑은 번호를 지난 30회에 대입해 볼 수 있어요
+· 마음에 드는 줄만 골라 저장하고, 카카오톡·문자로 바로 보낼 수 있어요
 
 ■ 재미로 보는 오늘의 운
 · 생년월일로 띠와 오늘의 기운을 재미로 알려드려요
@@ -51,12 +55,13 @@
 
 [꼭 알아두세요]
 · 행운로또는 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권 판매·구매 대행·결제 기능이 없어요.
-· 번호 추천과 오늘의 운은 재미로 보는 기능이에요. 어떤 번호든 당첨 확률은 같아요.
+· 어떤 번호든, 어떤 방식으로 뽑든 한 줄의 당첨 확률은 같아요. 이 앱은 당첨 확률을 높여 주지 않아요.
+· 번호 통계는 지난 추첨을 정리한 참고 자료이며 다음 추첨을 예측하지 않아요. 오늘의 운은 재미로 보는 기능이에요.
 · 당첨 여부와 당첨금은 동행복권 공식 발표로 꼭 확인하세요.
 · 복권은 만 19세 이상만 구매할 수 있어요. 도박 문제 상담 ☎ 1336
 
 ## 이 버전의 새로운 기능
-첫 출시예요. 로또 용지 QR 저장, 회차별 자동 당첨 확인, 추첨 결과 알림, 지난 당첨번호, 나만의 숫자로 번호 뽑기를 담았어요.
+첫 출시예요. 로또 용지 QR 저장, 회차별 자동 당첨 확인, 추첨 결과 알림, 번호 통계, 세 가지 번호 뽑기를 담았어요.
 
 ## 저작권
 © 2026 linkdole
@@ -89,7 +94,9 @@ Core features (native):
 3. Local notification after the Saturday draw for rounds the user has saved (scheduled on-device, no server).
 4. Past winning numbers list (public data, downloaded as a static JSON file).
 5. Optional number generator weighted by numbers meaningful to the user (birthdays, car plate), with haptics and native share sheet. The slot-machine style reel animation is purely decorative: there are no coins, bets, credits, payouts or rewards of any kind — the reels simply stop on the generated lottery numbers.
-6. "Just for fun" daily luck card – clearly labeled as entertainment; the app states that every number has the same odds.
+6. Number statistics for all past draws (frequency, overdue numbers, odd/even and range distribution) – shown as reference only, with a note that past results do not predict future draws.
+7. Three generation modes: spread (5 lines covering 30 distinct numbers), plain random, and a "wheel" (covering design) that guarantees a 3-match line if 3 of the user's 8–10 chosen numbers are drawn. The app states in each place that none of these raises the odds of a line.
+8. "Just for fun" daily luck card – clearly labeled as entertainment; the app states that every number has the same odds.
 
 How to test without a real ticket:
 - Open https://linkcleaning.github.io/lucky-lotto/store/review-qr.html on another screen.
