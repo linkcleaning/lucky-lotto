@@ -2,7 +2,7 @@
  * 코드를 수정해서 다시 배포할 때는 CACHE_VERSION 숫자를 올려 주세요.
  * 그래야 사용자 폰에 저장된 옛날 캐시가 새 버전으로 교체됩니다.
  */
-const CACHE_VERSION = 'v48';
+const CACHE_VERSION = 'v49';
 const CACHE_NAME = `lucky-lotto-${CACHE_VERSION}`;
 
 const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
@@ -64,7 +64,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // 당첨번호 데이터: 항상 최신 먼저, 오프라인이면 마지막으로 받은 것
-  if (url.pathname.endsWith('/data/draws.json')) {
+  if (url.pathname.endsWith('/data/draws.json') || url.pathname.endsWith('/data/all.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => {

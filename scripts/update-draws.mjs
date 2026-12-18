@@ -87,3 +87,30 @@ if (added) {
 } else {
   console.log('추가할 회차 없음');
 }
+
+// ---------- 번호 통계용 전체 회차 파일 (data/all.json) ----------
+// 한 줄에 한 회차: [회차, 번호6개, 보너스]. 처음 한 번은 1회부터 전부 받아 오고, 그 뒤로는 새 회차만 더해요.
+const ALL_FILE = path.resolve('data/all.json');
+let all = {};
+try { for (const row of JSON.parse(await fs.readFile(ALL_FILE, 'utf8')).rows) all[row[0]] = row; } catch {}
+const before = Object.keys(all).length;
+for (const d of Object.values(db.draws)) all[d.round] = [d.round, ...d.numbers, d.bonus];
+let fails = 0;
+for (let r = 1; r <= latestExpected && fails < 15; r++) {
+  if (all[r]) continue;
+  try {
+    const items = await fetchAround(r);
+    for (const d of items) all[d.round] = [d.round, ...d.numbers, d.bonus];
+    if (!all[r]) { if (r < latestExpected) fails++; }
+  } catch (e) {
+    fails++;
+    console.log(`통계용 ${r}회 가져오기 실패: ${e.message}`);
+  }
+  await new Promise(ok => setTimeout(ok, 250));
+}
+const rounds = Object.keys(all).map(Number).sort((a, b) => a - b);
+if (rounds.length !== before) {
+  const body = rounds.map(r => JSON.stringify(all[r])).join(',\n');
+  await fs.writeFile(ALL_FILE, `{"updated":"${new Date().toISOString()}","rows":[\n${body}\n]}\n`);
+  console.log(`통계용 전체 회차: ${rounds.length}개 (${rounds[0]}~${rounds[rounds.length - 1]}회)`);
+}
