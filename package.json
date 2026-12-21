@@ -4,6 +4,7 @@
   "private": true,
   "description": "행운로또 - 로또 QR 당첨확인·번호관리 앱 (웹 + iOS/Android)",
   "scripts": {
+    "build": "node scripts/build-www.mjs",
     "build:www": "node scripts/build-www.mjs",
     "sync": "node scripts/build-www.mjs && npx cap sync",
     "assets": "npx capacitor-assets generate --ios --android --iconBackgroundColor '#090b12' --iconBackgroundColorDark '#090b12' --splashBackgroundColor '#090b12' --splashBackgroundColorDark '#090b12'"
