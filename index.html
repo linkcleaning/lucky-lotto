@@ -1759,6 +1759,7 @@
       </div>
       <button class="btn btn-gold btn-deepgold" id="retryBtn" type="button" style="margin-top:10px">✨ 행운 번호 뽑기</button>
       <button class="btn btn-kakao" id="shareBtn" style="width:100%;margin-top:10px">💬 이 번호 카톡으로 보내기</button>
+      <button class="save-done-link" id="clearLastBtn" type="button">🗑 오늘의 번호 모두 지우기</button>
     </section>
 
     <section class="panel luck" id="luckCard">
@@ -1921,7 +1922,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v56</div>
+    <div class="ver" aria-hidden="true">v57</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2718,6 +2719,28 @@
           updateSaveBtn();
         }, reduceMotion ? 0 : 280);
       }
+
+      // 오늘의 번호 전체 지우기 (두 번 눌러야 지워짐 · 저장한 번호와 내 숫자는 그대로)
+      let clearArmed = 0;
+      $('clearLastBtn').addEventListener('click', () => {
+        const btn = $('clearLastBtn');
+        if (!clearArmed) {
+          btn.textContent = '한 번 더 누르면 모두 지워져요';
+          buzz(10);
+          clearArmed = setTimeout(() => { clearArmed = 0; btn.textContent = '🗑 오늘의 번호 모두 지우기'; }, 3000);
+          return;
+        }
+        clearTimeout(clearArmed); clearArmed = 0;
+        btn.textContent = '🗑 오늘의 번호 모두 지우기';
+        lastGames = [];
+        gameListEl.innerHTML = '';
+        resultsEl.hidden = true;
+        store.del('lucky-lotto-last-v1');
+        updateSaveBtn();
+        syncDock();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast('오늘의 번호를 모두 지웠어요');
+      });
 
       /* ---------- 슬롯머신: 릴 6개가 돌다가 A게임 번호에서 하나씩 멈춤 ---------- */
       // 진짜 슬롯머신 그림: 과일·종·BAR·7 (돌아가는 동안 보이고, 멈추면 로또 번호 공이 나와요)
