@@ -1705,7 +1705,7 @@
       <div class="cmp-box" id="cmpBox" hidden>
         <div class="cmp" data-pick="mine"><h5>⭐ 내 숫자 <em>5줄 · 약 12%</em></h5>내 숫자(생일·차량번호)를 줄마다 나눠 넣고, 5줄이 <b>서로 다른 숫자 30개</b>를 덮어요. 한 줄이라도 맞을 가능성이 가장 높은 방식이에요. 생일 숫자가 많으면 남들과 조금 겹칠 수 있어요.</div>
         <div class="cmp" data-pick="random"><h5>🎲 무작위 <em>5줄 · 약 12%</em></h5>내 숫자 없이 1~45에서 고르게 뽑아요. 마찬가지로 30개를 덮고, 많은 사람이 고르는 흔한 무늬를 피해서 <b>당첨금을 나눌 가능성이 가장 낮아요.</b></div>
-        <div class="cmp" data-pick="wheel"><h5>🛡 보장 조합 <em>4줄 · 약 6%</em></h5>번호 8~10개를 정해 4·7·10줄로 짜요. 그 번호 중 <b>3개가 나오면 5등 한 줄은 반드시</b> 나오고, 많이 맞으면 여러 줄이 함께 당첨돼요. 대신 번호를 몰아 담아서 한 줄이라도 맞을 가능성은 낮아요(7줄 약 8% · 10줄 약 11%).</div>
+        <div class="cmp" data-pick="wheel"><h5>🛡 보장 조합 <em>5줄 · 약 8%</em></h5>번호 8개로 4줄을 짜고, 다른 숫자로 1줄을 더해요. 그 8개 중 <b>3개가 나오면 5등 한 줄은 반드시</b> 나오고, 많이 맞으면 여러 줄이 함께 당첨돼요. 대신 번호를 몰아 담아서 한 줄이라도 맞을 가능성은 낮아요.</div>
         <p class="cmp-fine">%는 '산 줄 중 한 줄이라도 5등 이상'이 될 가능성이에요. 어느 방식이든 한 줄의 1등 확률은 814만 분의 1로 같아요.</p>
       </div>
       <button class="draw-btn" id="drawBtn" type="button">
@@ -1921,7 +1921,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v55</div>
+    <div class="ver" aria-hidden="true">v56</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2209,20 +2209,29 @@
          해외에서 쓰는 lottery wheel(covering design) 방식이고, 아래 표는 모든 3개 조합을 덮는지 전수 검사한 것.
          당첨 확률을 높이는 게 아니라 '맞았을 때 놓치지 않게' 짜는 방식이에요. */
       const WHEELS = {
-        8: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8],[3,4,5,6,7,8]],
-        9: [[1,2,3,7,8,9],[1,3,4,5,7,9],[2,3,4,5,6,8],[1,2,4,5,7,8],[1,3,6,7,8,9],[2,4,5,6,8,9],[1,2,4,5,6,7]],
-        10: [[1,2,3,5,9,10],[2,4,6,7,8,9],[1,3,4,5,6,7],[2,3,4,5,8,10],[1,6,7,8,9,10],[2,3,5,6,7,10],[3,5,6,7,8,9],[1,2,4,6,9,10],[1,3,4,5,8,9],[1,2,4,7,8,10]]
+        8: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8],[3,4,5,6,7,8]]
       };
       function makeWheel(weights, mine) {
-        let pool = weightedOrder([...(mine || [])], n => weights[n]).slice(0, 10);
+        // 항상 5줄: 번호 8개로 보장 4줄 + 보장 번호 밖의 숫자로 따로 뽑은 1줄
+        const order = weightedOrder([...(mine || [])], n => weights[n]);
+        let pool = order.slice(0, 8);
         if (pool.length < 8) {
           const rest = [];
           for (let n = MIN; n <= MAX; n++) if (!pool.includes(n)) rest.push(n);
           pool = pool.concat(weightedOrder(rest, () => 1).slice(0, 8 - pool.length));
         }
         pool = weightedOrder(pool, () => 1);   // 표의 자리에 무작위로 배치
-        const games = WHEELS[pool.length].map(line => line.map(i => pool[i - 1]).sort((a, b) => a - b));
-        return { games, pool: pool.slice().sort((a, b) => a - b) };
+        const games = WHEELS[8].map(line => line.map(i => pool[i - 1]).sort((a, b) => a - b));
+        const left = order.slice(8, 14);       // 보장에 못 들어간 내 숫자는 5번째 줄에 먼저
+        const others = [];
+        for (let n = MIN; n <= MAX; n++) if (!pool.includes(n) && !left.includes(n)) others.push(n);
+        let extra = null;
+        for (let t = 0; t < 40; t++) {
+          extra = left.concat(weightedOrder(others, () => 1).slice(0, PICK - left.length)).sort((a, b) => a - b);
+          if (!popularPattern(extra)) break;
+        }
+        games.push(extra);
+        return { games, pool: pool.slice().sort((a, b) => a - b), extra };
       }
       function makeGames(weights, mine) {
         let best = null, bestBad = Infinity;
@@ -2510,9 +2519,8 @@
         if (drawMode === 'wheel') {
           let k = 0;
           try { k = buildWeights(parseInput(myNums.join(' ')), STRENGTH).mine.size; } catch (e) {}   // 안내 글 때문에 앱이 멈추지 않게
-          const v = Math.min(10, Math.max(8, k));
-          hint = `번호 ${v}개로 ${WHEELS[v].length}줄을 짜요. 그 ${v}개 중 3개가 나오면 5등 한 줄은 꼭 나와요(확률을 높이는 건 아니에요)` +
-            (k < 8 ? ` (내 숫자 ${k}개 + 무작위 ${8 - k}개)` : k > 10 ? ' (내 숫자 중 10개만 사용)' : '');
+          hint = '번호 8개로 보장 4줄을 짜고, 다른 숫자로 1줄을 더해 모두 5줄이에요. 그 8개 중 3개가 나오면 5등 한 줄은 꼭 나와요(확률을 높이는 건 아니에요)' +
+            (k < 8 ? ` (내 숫자 ${k}개 + 무작위 ${8 - k}개)` : k > 8 ? ' (내 숫자 중 8개만 보장에 쓰고, 남는 숫자는 5번째 줄에 넣어요)' : '');
         }
         $('modeHint').textContent = hint;
         $('inputCard').style.opacity = drawMode === 'random' ? '.55' : '';
@@ -3043,8 +3051,8 @@
           renderGames(lastGames, mine, true);
           const distinct = new Set(games.flat()).size;
           const sn = $('spreadNote');
-          if (wheel) sn.innerHTML = `<b>보장 번호 ${wheel.pool.length}개</b>: ${wheel.pool.join(' · ')}<br>이 중 <b>어떤 3개가 당첨번호에 나와도</b> 그 3개가 함께 든 줄이 반드시 있어서 5등(3개 일치) 한 줄은 꼭 나오도록 ${games.length}줄을 짰어요. ` +
-            `${games.length}줄을 모두 사야 보장이 돼요.<br><b>꼭 알아두세요</b>: 당첨 확률을 높이는 방법이 아니에요. 번호를 ${wheel.pool.length}개에 몰아 담기 때문에 한 줄이라도 5등 이상이 될 가능성은 약 <b>${{ 8: '5.9', 9: '8.4', 10: '11.3' }[wheel.pool.length]}%</b>로, 같은 ${games.length}줄을 겹치지 않게 나눠 살 때(약 ${{ 8: '9.5', 9: '16', 10: '21' }[wheel.pool.length]}%)보다 낮아요. 대신 내 번호가 3개 이상 맞으면 여러 줄이 함께 당첨될 수 있어요.`;
+          if (wheel) sn.innerHTML = `<b>보장 번호 8개</b>: ${wheel.pool.join(' · ')}<br>A~D 4줄은 이 중 <b>어떤 3개가 당첨번호에 나와도</b> 그 3개가 함께 든 줄이 반드시 있도록 짰어요. 4줄을 모두 사야 보장이 돼요.<br>` +
+            `<b>E줄</b>은 보장 번호 밖의 숫자로 따로 뽑은 줄이에요.<br><b>꼭 알아두세요</b>: 당첨 확률을 높이는 방법이 아니에요. 번호를 8개에 몰아 담기 때문에 5줄 중 한 줄이라도 5등 이상이 될 가능성은 약 <b>8%</b>로, 5줄을 겹치지 않게 나눠 살 때(약 12%)보다 낮아요. 대신 보장 번호가 3개 이상 맞으면 여러 줄이 함께 당첨될 수 있어요.`;
           else sn.innerHTML = `5줄이 <b>서로 다른 숫자 ${distinct}개</b>를 덮도록 겹치지 않게 나눠 담았어요.` +
             (distinct >= 30 ? ' 이렇게 사면 5줄 중 <b>한 줄이라도 5등 이상</b>이 될 가능성이 약 12%(8번에 1번꼴)로, 숫자가 겹칠 때보다 조금 높아요.' : '') +
             ' 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.';
@@ -3058,7 +3066,7 @@
           resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const rect = resultsEl.getBoundingClientRect();
           confetti(window.innerWidth / 2, Math.max(80, rect.top + 40), 36);
-          if (wheel) toast(`보장 조합 ${games.length}줄을 짰어요`);
+          if (wheel) toast('보장 조합 5게임을 짰어요');
           else if (drawMode === 'random') toast('완전 무작위로 5게임을 뽑았어요');
           else if (!mine.size) toast('입력한 숫자가 없어 완전 랜덤으로 뽑았어요');
           else if (isRetry) toast('새로운 5게임을 뽑았어요');
