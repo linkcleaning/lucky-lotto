@@ -1681,6 +1681,7 @@
         <h2>나만의 숫자</h2>
         <span class="meta" id="buyRoundMeta"></span>
       </div>
+      <p class="hint" id="inputOff" hidden style="color:var(--gold);margin-bottom:8px"></p>
       <p class="hint">가족 생일, 차량번호, 좋아하는 숫자를 <b>하나씩</b> 쓰고 <b>넣기</b>를 누르세요. 키패드의 점(.)을 눌러도 바로 들어가요. 차량번호는 숫자만 적으면 돼요.</p>
       <div class="num-add">
         <input id="numInput" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="예) 19850312" aria-label="숫자 입력" />
@@ -1927,7 +1928,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v60</div>
+    <div class="ver" aria-hidden="true">v61</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2595,7 +2596,9 @@
           hint = '내 띠·오행과 오늘 일진에 맞는 운세 숫자를 줄마다 3개씩 넣어서 짜요 (재미로 보는 방식)' + (has ? '' : ' · 아래 오늘의 로또운에 생년월일을 먼저 넣어 주세요');
         }
         $('modeHint').textContent = hint;
-        $('inputCard').style.opacity = drawMode === 'mine' ? '' : '.55';
+        $('inputCard').style.opacity = '';   // 흐리게 하면 고장 난 것처럼 보여서 밝게 두고 글로 알림
+        $('inputOff').hidden = drawMode === 'mine';
+        $('inputOff').textContent = drawMode === 'random' ? '🎲 지금은 무작위 방식이라 아래 숫자를 쓰지 않아요 (넣고 빼는 건 그대로 돼요)' : '🔮 지금은 운세 조합 방식이라 아래 숫자를 쓰지 않아요 (넣고 빼는 건 그대로 돼요)';
       }
       document.querySelectorAll('.mode-toggle [data-mode]').forEach(btn => btn.addEventListener('click', () => {
         drawMode = btn.dataset.mode;
