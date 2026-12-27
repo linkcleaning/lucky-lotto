@@ -1882,6 +1882,11 @@
           <span class="meta" id="myCount"></span>
         </div>
         <div id="ticketList"></div>
+        <p class="hint" style="margin-top:12px">줄 오른쪽 <b>✕</b>를 두 번 누르면 그 줄만 지워져요. 뽑기 화면의 내 숫자와 생년월일은 지워지지 않아요.</p>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn btn-line" id="delRoundBtn" type="button" style="flex:1;font-size:.86rem;padding:10px 6px">🗑 이 회차 번호 지우기</button>
+          <button class="btn btn-line" id="delAllBtn" type="button" style="flex:1;font-size:.86rem;padding:10px 6px">🗑 전체 회차 지우기</button>
+        </div>
       </section>
     </div>
   </main>
@@ -1922,7 +1927,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v59</div>
+    <div class="ver" aria-hidden="true">v60</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -3573,6 +3578,35 @@
           box.appendChild(el);
         });
       }
+
+      // 저장한 번호 한꺼번에 지우기 (두 번 눌러야 지워짐 · 내 숫자와 생년월일은 그대로)
+      function armDelete(btn, label, countOf, doDelete) {
+        let armed = 0;
+        btn.addEventListener('click', () => {
+          const n = countOf();
+          if (!n) { toast('지울 번호가 없어요'); return; }
+          if (!armed) {
+            btn.textContent = `${n}줄 지우기 · 한 번 더`;
+            buzz(10);
+            armed = setTimeout(() => { armed = 0; btn.textContent = label; }, 3000);
+            return;
+          }
+          clearTimeout(armed); armed = 0;
+          btn.textContent = label;
+          if (!doDelete()) { toast('이 브라우저에서는 지울 수 없어요'); return; }
+          updateTabCount();
+          renderCheck();
+          updateSaveBtn();
+          toast(`저장한 번호 ${n}줄을 지웠어요`);
+        });
+      }
+      const linesOf = (list) => list.reduce((s, t) => s + t.games.length, 0);
+      armDelete($('delRoundBtn'), '🗑 이 회차 번호 지우기',
+        () => linesOf(getTickets().filter(t => t.round === checkRound)),
+        () => setTickets(getTickets().filter(t => t.round !== checkRound)));
+      armDelete($('delAllBtn'), '🗑 전체 회차 지우기',
+        () => linesOf(getTickets()),
+        () => setTickets([]));
 
       /* ================= QR 스캔 =================
          로또 용지 QR 내용: 회차 4자리 + 게임 5칸([q자동|s반자동|m수동|n미구매] + 숫자 12자리) + 일련번호
