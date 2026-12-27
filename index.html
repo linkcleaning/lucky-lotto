@@ -1698,15 +1698,15 @@
       <div class="cal-toggle mode-toggle" role="radiogroup" aria-label="뽑는 방식 선택">
         <button type="button" role="radio" data-mode="mine" aria-checked="true">⭐ 내 숫자</button>
         <button type="button" role="radio" data-mode="random" aria-checked="false">🎲 무작위</button>
-        <button type="button" role="radio" data-mode="wheel" aria-checked="false">🛡 보장 조합</button>
+        <button type="button" role="radio" data-mode="fortune" aria-checked="false">🔮 운세 조합</button>
       </div>
       <p class="mode-hint" id="modeHint"></p>
       <button type="button" class="cmp-open" id="cmpOpen" aria-expanded="false">세 가지 방식 비교해 보기 ▾</button>
       <div class="cmp-box" id="cmpBox" hidden>
-        <div class="cmp" data-pick="mine"><h5>⭐ 내 숫자 <em>5줄 · 약 12%</em></h5>내 숫자(생일·차량번호)를 줄마다 나눠 넣고, 5줄이 <b>서로 다른 숫자 30개</b>를 덮어요. 한 줄이라도 맞을 가능성이 가장 높은 방식이에요. 생일 숫자가 많으면 남들과 조금 겹칠 수 있어요.</div>
-        <div class="cmp" data-pick="random"><h5>🎲 무작위 <em>5줄 · 약 12%</em></h5>내 숫자 없이 1~45에서 고르게 뽑아요. 마찬가지로 30개를 덮고, 많은 사람이 고르는 흔한 무늬를 피해서 <b>당첨금을 나눌 가능성이 가장 낮아요.</b></div>
-        <div class="cmp" data-pick="wheel"><h5>🛡 보장 조합 <em>5줄 · 약 8%</em></h5>번호 8개로 4줄을 짜고, 다른 숫자로 1줄을 더해요. 그 8개 중 <b>3개가 나오면 5등 한 줄은 반드시</b> 나오고, 많이 맞으면 여러 줄이 함께 당첨돼요. 대신 번호를 몰아 담아서 한 줄이라도 맞을 가능성은 낮아요.</div>
-        <p class="cmp-fine">%는 '산 줄 중 한 줄이라도 5등 이상'이 될 가능성이에요. 어느 방식이든 한 줄의 1등 확률은 814만 분의 1로 같아요.</p>
+        <div class="cmp" data-pick="mine"><h5>⭐ 내 숫자 <em>내가 넣은 숫자로</em></h5>위에 넣은 <b>내 숫자만으로</b> 5줄을 짜요(6개보다 적으면 모자란 칸만 무작위). 같은 숫자가 여러 줄에 들어가서, 내 숫자가 맞으면 여러 줄이 함께 맞고 빗나가면 함께 빗나가요.</div>
+        <div class="cmp" data-pick="random"><h5>🎲 무작위 <em>아무 숫자나</em></h5>내 숫자와 상관없이 1~45에서 고르게 뽑아요. 5줄이 <b>서로 다른 숫자 30개</b>를 덮고, 많은 사람이 고르는 흔한 무늬는 피해요.</div>
+        <div class="cmp" data-pick="fortune"><h5>🔮 운세 조합 <em>생일 + 오늘 일진</em></h5>생년월일과 오늘 날짜로 정한 <b>오늘의 운세 숫자 12개</b>를 줄마다 나눠 넣고 나머지는 무작위로 채워요. 운세 숫자는 하루 동안 같고, 날이 바뀌면 달라져요. 재미로 보는 방식이에요.</div>
+        <p class="cmp-fine">어느 방식이든 한 줄의 1등 확률은 814만 분의 1로 똑같아요. 방식에 따라 당첨 확률이 높아지지는 않아요.</p>
       </div>
       <button class="draw-btn" id="drawBtn" type="button">
         <span class="draw-ring" aria-hidden="true"></span>
@@ -1746,7 +1746,7 @@
         <span class="meta" id="resultRound"></span>
       </div>
       <div id="gameList"></div>
-      <div class="legend"><i>★</i> 표시는 내가 입력한 숫자에서 나온 번호예요</div>
+      <div class="legend"><i>★</i> <span id="starLegend">표시는 내가 입력한 숫자에서 나온 번호예요</span></div>
       <div class="legend" style="align-items:flex-start;line-height:1.5"><span class="ov ov-lo" style="flex:none">덜 겹침</span><span>남들이 덜 고르는 번호일수록 1~3등 당첨금을 나눌 사람이 적어요 (추정 · 당첨 확률과는 무관)</span></div>
       <p class="spread-note" id="spreadNote" hidden></p>
       <button type="button" class="bt-open" id="btOpen" aria-expanded="false">📊 이 번호를 지난 회차에 대입해 보기 ▾</button>
@@ -1922,7 +1922,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v57</div>
+    <div class="ver" aria-hidden="true">v58</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2206,33 +2206,71 @@
          5줄이 서로 다른 숫자 30개를 덮게 해서 '5줄 중 한 줄이라도 맞을 가능성'을 가장 높게 하고,
          많은 사람이 고르는 흔한 무늬가 나오면 다시 뽑아요(당첨금을 나눌 사람을 줄이려고).
          한 줄 한 줄의 당첨 확률은 어떤 번호든 같아요. */
-      /* 보장 조합(휠링): 번호 v개를 고르면, 그중 어떤 3개가 당첨번호에 들어가도 그 3개가 함께 든 줄이 반드시 있도록 짠 표.
-         해외에서 쓰는 lottery wheel(covering design) 방식이고, 아래 표는 모든 3개 조합을 덮는지 전수 검사한 것.
-         당첨 확률을 높이는 게 아니라 '맞았을 때 놓치지 않게' 짜는 방식이에요. */
-      const WHEELS = {
-        8: [[1,2,3,4,5,6],[1,2,3,4,7,8],[1,2,5,6,7,8],[3,4,5,6,7,8]]
-      };
-      function makeWheel(weights, mine) {
-        // 항상 5줄: 번호 8개로 보장 4줄 + 보장 번호 밖의 숫자로 따로 뽑은 1줄
-        const order = weightedOrder([...(mine || [])], n => weights[n]);
-        let pool = order.slice(0, 8);
-        if (pool.length < 8) {
-          const rest = [];
-          for (let n = MIN; n <= MAX; n++) if (!pool.includes(n)) rest.push(n);
-          pool = pool.concat(weightedOrder(rest, () => 1).slice(0, 8 - pool.length));
+      /* 내 숫자 조합: 말 그대로 내가 넣은 숫자로만 5줄을 짬.
+         숫자를 고르게 돌려 쓰고(한 숫자만 몰리지 않게), 6개보다 적으면 모자란 칸만 줄마다 다른 무작위 숫자로 채움. */
+      function makeMineGames(weights, mine) {
+        const my = [...mine];
+        const used = new Map(my.map(n => [n, 0]));
+        const games = [], seen = new Set();
+        const fill = [];
+        for (let n = MIN; n <= MAX; n++) if (!mine.has(n)) fill.push(n);
+        let fillOrder = weightedOrder(fill, () => 1);
+        for (let g = 0; g < GAMES; g++) {
+          let line = null;
+          for (let t = 0; t < 30; t++) {
+            // 덜 쓴 숫자부터, 같은 횟수면 여러 번 넣은 숫자(가중치)를 먼저
+            const order = my.map(n => ({ n, k: used.get(n) * 10 - Math.pow(rand() || 1e-9, 1 / weights[n]) })).sort((a, b) => a.k - b.k).map(x => x.n);
+            const cand = order.slice(0, PICK);
+            if (cand.length < PICK) {
+              if (fillOrder.length < PICK - cand.length) fillOrder = weightedOrder(fill, () => 1);
+              cand.push(...fillOrder.slice(0, PICK - cand.length));
+            }
+            cand.sort((a, b) => a - b);
+            line = cand;
+            if (!seen.has(cand.join(','))) break;
+            if (t >= 8) {
+              // 내 숫자로 만들 수 있는 줄이 모자라면(예: 딱 6개) 똑같은 줄을 또 사지 않게 한 칸만 무작위로 바꿈
+              if (!fillOrder.length) fillOrder = weightedOrder(fill, () => 1);
+              const out = order[Math.floor(rand() * Math.min(PICK, order.length))];
+              const alt = cand.filter(n => n !== out).concat(fillOrder[Math.floor(rand() * fillOrder.length)]).sort((a, b) => a - b);
+              line = alt;
+              if (!seen.has(alt.join(','))) break;
+            }
+          }
+          seen.add(line.join(','));
+          line.forEach(n => { if (used.has(n)) used.set(n, used.get(n) + 1); else fillOrder = fillOrder.filter(x => x !== n); });
+          games.push(line);
         }
-        pool = weightedOrder(pool, () => 1);   // 표의 자리에 무작위로 배치
-        const games = WHEELS[8].map(line => line.map(i => pool[i - 1]).sort((a, b) => a - b));
-        const left = order.slice(8, 14);       // 보장에 못 들어간 내 숫자는 5번째 줄에 먼저
-        const others = [];
-        for (let n = MIN; n <= MAX; n++) if (!pool.includes(n) && !left.includes(n)) others.push(n);
-        let extra = null;
+        return games;
+      }
+      /* 운세 조합: 생년월일과 오늘 날짜(일진)로 '오늘의 운세 숫자' 12개를 정하고(하루 동안 같음),
+         줄마다 2~3개씩 나눠 넣은 뒤 나머지는 겹치지 않는 무작위 숫자로 채움. 재미로 보는 방식이고 당첨 확률은 같아요. */
+      function fortuneNumbers(b) {
+        const k = kstNow(), y = k.getUTCFullYear(), m = k.getUTCMonth() + 1, d = k.getUTCDate();
+        const dp = dayPillar(y, m, d);
+        const all = [];
+        const mix = (h) => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };   // 숫자가 한쪽으로 쏠리지 않게 고르게 섞음
+        for (let n = MIN; n <= MAX; n++) all.push({ n, h: mix(hashInt(`${n}#${b.ymd}|${b.cal}|${y}-${m}-${d}`)) });
+        all.sort((p, q) => q.h - p.h || p.n - q.n);
+        return { nums: all.slice(0, 12).map(x => x.n).sort((a, b) => a - b), day: STEMS[dp % 10] + BRANCHES[dp % 12], date: `${m}월 ${d}일` };
+      }
+      function makeFortuneGames(lucky) {
+        const set = new Set(lucky);
+        const w = new Array(MAX + 1).fill(1);
+        let best = null, bestBad = Infinity;
         for (let t = 0; t < 40; t++) {
-          extra = left.concat(weightedOrder(others, () => 1).slice(0, PICK - left.length)).sort((a, b) => a - b);
-          if (!popularPattern(extra)) break;
+          const games = Array.from({ length: GAMES }, () => []);
+          const start = Math.floor(rand() * GAMES);
+          weightedOrder(lucky.slice(), () => 1).forEach((n, i) => games[(start + i) % GAMES].push(n));
+          const rest = [];
+          for (let n = MIN; n <= MAX; n++) if (!set.has(n)) rest.push(n);
+          const order = weightedOrder(rest, n => w[n]);
+          games.forEach(g => { while (g.length < PICK) g.push(order.shift()); g.sort((a, b) => a - b); });
+          const bad = games.filter(popularPattern).length;
+          if (bad < bestBad) { best = games; bestBad = bad; }
+          if (!bad) break;
         }
-        games.push(extra);
-        return { games, pool: pool.slice().sort((a, b) => a - b), extra };
+        return best;
       }
       function makeGames(weights, mine) {
         let best = null, bestBad = Infinity;
@@ -2367,6 +2405,7 @@
       const machineCard = $('machineCard');
       let lastGames = [];
       let lastMine = new Set();
+      let lastKind = 'mine';   // ★ 표시가 뜻하는 것: 내 숫자 / 운세 숫자
       let busy = false;
 
       function updateBuyMeta() {
@@ -2386,7 +2425,7 @@
       }
       let chipsOpen = false;
       function renderNums() {
-        try { syncMode(); } catch (e) {}   // 보장 조합 안내(번호 개수·줄 수) 새로 고침
+        try { syncMode(); } catch (e) {}   // 방식 안내 새로 고침
         const box = $('parsedBox'), chips = $('parsedChips'), more = $('chipsMore');
         chips.innerHTML = '';
         if (!myNums.length) { box.hidden = true; return; }
@@ -2491,7 +2530,7 @@
           meta.className = 'game-meta';
           const ov = overlapOf(g);
           meta.innerHTML = `<span class="ov ov-${ov.level}" title="${ov.why}">${ov.label}</span>` +
-            (mine.size ? `<span>${mineCount ? `내 숫자 <b>${mineCount}개</b> 포함` : '이번 게임은 완전 랜덤'}</span>` : '');
+            (mine.size ? `<span>${mineCount ? `${lastKind === 'fortune' ? '운세 숫자' : '내 숫자'} <b>${mineCount}개</b> 포함` : '이번 게임은 완전 랜덤'}</span>` : '');
           body.appendChild(meta);
           row.appendChild(body);
           gameListEl.appendChild(row);
@@ -2511,20 +2550,19 @@
 
       /* ---------- 뽑는 방식: 내 숫자 넣어서 / 완전 무작위 ---------- */
       const KEY_MODE = 'lucky-lotto-mode-v1';
-      let drawMode = ['random', 'wheel'].includes(store.raw(KEY_MODE)) ? store.raw(KEY_MODE) : 'mine';
+      let drawMode = store.raw(KEY_MODE) === 'wheel' ? 'fortune' : (['random', 'fortune'].includes(store.raw(KEY_MODE)) ? store.raw(KEY_MODE) : 'mine');   // 예전 '보장 조합'은 운세 조합으로
       function syncMode() {
         document.querySelectorAll('.mode-toggle [data-mode]').forEach(x => x.setAttribute('aria-checked', String(x.dataset.mode === drawMode)));
         document.querySelectorAll('.cmp[data-pick]').forEach(c => c.classList.toggle('on', c.dataset.pick === drawMode));
-        let hint = '위에 넣은 내 숫자를 줄마다 나눠 넣고 나머지는 무작위로 채워요';
-        if (drawMode === 'random') hint = '입력한 숫자와 상관없이 1~45에서 골고루 뽑아요 (너무 흔한 무늬만 피해요)';
-        if (drawMode === 'wheel') {
-          let k = 0;
-          try { k = buildWeights(parseInput(myNums.join(' ')), STRENGTH).mine.size; } catch (e) {}   // 안내 글 때문에 앱이 멈추지 않게
-          hint = '번호 8개로 보장 4줄을 짜고, 다른 숫자로 1줄을 더해 모두 5줄이에요. 그 8개 중 3개가 나오면 5등 한 줄은 꼭 나와요(확률을 높이는 건 아니에요)' +
-            (k < 8 ? ` (내 숫자 ${k}개 + 무작위 ${8 - k}개)` : k > 8 ? ' (내 숫자 중 8개만 보장에 쓰고, 남는 숫자는 5번째 줄에 넣어요)' : '');
+        let hint = '위에 넣은 내 숫자만으로 5줄을 짜요 (6개보다 적으면 모자란 칸만 무작위)';
+        if (drawMode === 'random') hint = '내 숫자와 상관없이 1~45에서 아무 숫자나 골고루 뽑아요';
+        if (drawMode === 'fortune') {
+          let has = false;
+          try { has = !!store.get('lucky-lotto-birth-v1', null); } catch (e) {}   // 안내 글 때문에 앱이 멈추지 않게
+          hint = '생년월일과 오늘 일진으로 정한 운세 숫자를 넣어서 짜요 (재미로 보는 방식)' + (has ? '' : ' · 아래 오늘의 로또운에 생년월일을 먼저 넣어 주세요');
         }
         $('modeHint').textContent = hint;
-        $('inputCard').style.opacity = drawMode === 'random' ? '.55' : '';
+        $('inputCard').style.opacity = drawMode === 'mine' ? '' : '.55';
       }
       document.querySelectorAll('.mode-toggle [data-mode]').forEach(btn => btn.addEventListener('click', () => {
         drawMode = btn.dataset.mode;
@@ -3055,11 +3093,24 @@
         if (/\d/.test(numInput.value)) addFromInput();  // 넣기를 안 누른 숫자도 포함
         numInput.blur();
 
-        // 완전 무작위를 고르면 내 숫자를 쓰지 않고 1~45를 똑같은 비중으로
-        const items = drawMode === 'random' ? [] : parseInput(myNums.join(' '));
-        const { weights, mine } = buildWeights(items, STRENGTH);
-        const wheel = drawMode === 'wheel' ? makeWheel(weights, mine) : null;
-        const games = wheel ? wheel.games : makeGames(weights, mine);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
+        // 내 숫자: 넣은 숫자로만 / 무작위: 내 숫자 안 씀 / 운세 조합: 생일 + 오늘 일진
+        let fortune = null;
+        if (drawMode === 'fortune') {
+          const b = store.get(KEY_BIRTH, null);
+          if (!b) {
+            busy = false; syncDock();
+            toast('운세 조합은 생년월일이 필요해요 · 아래에 먼저 넣어 주세요');
+            $('luckCard').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            return;
+          }
+          fortune = fortuneNumbers(b);
+        }
+        const items = drawMode === 'mine' ? parseInput(myNums.join(' ')) : [];
+        const built = buildWeights(items, STRENGTH);
+        const weights = built.weights;
+        const mine = fortune ? new Set(fortune.nums) : built.mine;   // ★ 표시할 숫자
+        const mineMode = drawMode === 'mine' && built.mine.size > 0;
+        const games = fortune ? makeFortuneGames(fortune.nums) : mineMode ? makeMineGames(weights, built.mine) : makeGames(weights, built.mine);   // 결과를 먼저 정하고, 슬롯이 A게임 번호에 멈춤
 
         resultsEl.hidden = true;
         machineCard.hidden = false;
@@ -3070,14 +3121,16 @@
           machineCard.hidden = true;
           lastGames = games;
           lastMine = mine;
+          lastKind = fortune ? 'fortune' : 'mine';
           $('resultRound').textContent = `${buyingRound()}회 대상`;
           renderGames(lastGames, mine, true);
           const distinct = new Set(games.flat()).size;
           const sn = $('spreadNote');
-          if (wheel) sn.innerHTML = `<b>보장 번호 8개</b>: ${wheel.pool.join(' · ')}<br>A~D 4줄은 이 중 <b>어떤 3개가 당첨번호에 나와도</b> 그 3개가 함께 든 줄이 반드시 있도록 짰어요. 4줄을 모두 사야 보장이 돼요.<br>` +
-            `<b>E줄</b>은 보장 번호 밖의 숫자로 따로 뽑은 줄이에요.<br><b>꼭 알아두세요</b>: 당첨 확률을 높이는 방법이 아니에요. 번호를 8개에 몰아 담기 때문에 5줄 중 한 줄이라도 5등 이상이 될 가능성은 약 <b>8%</b>로, 5줄을 겹치지 않게 나눠 살 때(약 12%)보다 낮아요. 대신 보장 번호가 3개 이상 맞으면 여러 줄이 함께 당첨될 수 있어요.`;
+          $('starLegend').textContent = fortune ? '표시는 오늘의 운세 숫자예요' : '표시는 내가 입력한 숫자에서 나온 번호예요';
+          if (fortune) sn.innerHTML = `<b>오늘의 운세 숫자 12개</b>: ${fortune.nums.join(' · ')}<br>생년월일과 오늘(${fortune.date} · ${fortune.day}일) 일진으로 정한 숫자예요. 줄마다 2~3개씩 나눠 넣고 나머지는 무작위로 채웠어요. 오늘 하루는 운세 숫자가 같고, 날이 바뀌면 달라져요.<br>재미로 보는 방식이에요. 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.`;
+          else if (mineMode) sn.innerHTML = `<b>내 숫자 ${built.mine.size}개</b>로 5줄을 짰어요` + (built.mine.size < PICK ? ` (6개보다 적어서 모자란 칸은 무작위로 채웠어요)` : built.mine.size === PICK ? ` (똑같은 줄이 되지 않게 줄마다 한 칸은 무작위로 바꿨어요)` : '') + `. 5줄에 들어간 숫자는 모두 <b>${distinct}개</b>예요.<br>같은 숫자가 여러 줄에 들어가서, 내 숫자가 맞으면 여러 줄이 함께 맞고 빗나가면 함께 빗나가요. 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.`;
           else sn.innerHTML = `5줄이 <b>서로 다른 숫자 ${distinct}개</b>를 덮도록 겹치지 않게 나눠 담았어요.` +
-            (distinct >= 30 ? ' 이렇게 사면 5줄 중 <b>한 줄이라도 5등 이상</b>이 될 가능성이 약 12%(8번에 1번꼴)로, 숫자가 겹칠 때보다 조금 높아요.' : '') +
+            (distinct >= 30 ? ' 이렇게 사면 5줄 중 <b>한 줄이라도 5등 이상</b>이 될 가능성이 약 12%(8번에 1번꼴)예요.' : '') +
             ' 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.';
           sn.hidden = false;
           if (!reduceMotion) {
@@ -3089,9 +3142,9 @@
           resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const rect = resultsEl.getBoundingClientRect();
           confetti(window.innerWidth / 2, Math.max(80, rect.top + 40), 36);
-          if (wheel) toast('보장 조합 5게임을 짰어요');
+          if (fortune) toast('오늘의 운세로 5게임을 뽑았어요');
           else if (drawMode === 'random') toast('완전 무작위로 5게임을 뽑았어요');
-          else if (!mine.size) toast('입력한 숫자가 없어 완전 랜덤으로 뽑았어요');
+          else if (!built.mine.size) toast('넣은 숫자가 없어 무작위로 뽑았어요');
           else if (isRetry) toast('새로운 5게임을 뽑았어요');
           busy = false;
           syncDock();
@@ -3245,7 +3298,7 @@
       const KEY_LAST = 'lucky-lotto-last-v1';
       function saveLast() {
         if (!lastGames.length) { store.del(KEY_LAST); return; }
-        store.set(KEY_LAST, { round: buyingRound(), games: lastGames, mine: [...lastMine] });
+        store.set(KEY_LAST, { round: buyingRound(), games: lastGames, mine: [...lastMine], kind: lastKind });
       }
       function restoreLast() {
         const L = store.get(KEY_LAST, null);
@@ -3253,6 +3306,8 @@
         if (L.round !== buyingRound()) { store.del(KEY_LAST); return; }   // 지난 회차용이면 비움
         lastGames = L.games;
         lastMine = new Set(L.mine || []);
+        lastKind = L.kind === 'fortune' ? 'fortune' : 'mine';
+        $('starLegend').textContent = lastKind === 'fortune' ? '표시는 오늘의 운세 숫자예요' : '표시는 내가 입력한 숫자에서 나온 번호예요';
         $('resultRound').textContent = `${L.round}회 대상`;
         renderGames(lastGames, lastMine, false);
         updateSaveBtn();
@@ -4226,6 +4281,7 @@
         editingBirth = false;
         $('luckBar').style.strokeDashoffset = '314.16';
         renderLuck();
+        try { syncMode(); } catch (e) {}   // 운세 조합 안내 새로 고침
         $('luckCard').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       });
       // 생일 바꾸기: 결과는 그대로 두고 위에 입력칸을 펼침
