@@ -1705,7 +1705,7 @@
       <div class="cmp-box" id="cmpBox" hidden>
         <div class="cmp" data-pick="mine"><h5>⭐ 내 숫자 <em>내가 넣은 숫자로</em></h5>위에 넣은 <b>내 숫자만으로</b> 5줄을 짜요(6개보다 적으면 모자란 칸만 무작위). 같은 숫자가 여러 줄에 들어가서, 내 숫자가 맞으면 여러 줄이 함께 맞고 빗나가면 함께 빗나가요.</div>
         <div class="cmp" data-pick="random"><h5>🎲 무작위 <em>아무 숫자나</em></h5>내 숫자와 상관없이 1~45에서 고르게 뽑아요. 5줄이 <b>서로 다른 숫자 30개</b>를 덮고, 많은 사람이 고르는 흔한 무늬는 피해요.</div>
-        <div class="cmp" data-pick="fortune"><h5>🔮 운세 조합 <em>생일 + 오늘 일진</em></h5>생년월일과 오늘 날짜로 정한 <b>오늘의 운세 숫자 12개</b>를 줄마다 나눠 넣고 나머지는 무작위로 채워요. 운세 숫자는 하루 동안 같고, 날이 바뀌면 달라져요. 재미로 보는 방식이에요.</div>
+        <div class="cmp" data-pick="fortune"><h5>🔮 운세 조합 <em>생일 + 오늘 일진</em></h5>내 띠·오행과 오늘 일진을 전통 수리(오행 끝자리, 띠 순서)로 풀어 <b>오늘의 운세 숫자 15개</b>를 고르고, 줄마다 3개씩 넣어요. 재물 기운·나를 돕는 기운·띠와 합이 맞는 숫자가 들어가요. 재미로 보는 방식이에요.</div>
         <p class="cmp-fine">어느 방식이든 한 줄의 1등 확률은 814만 분의 1로 똑같아요. 방식에 따라 당첨 확률이 높아지지는 않아요.</p>
       </div>
       <button class="draw-btn" id="drawBtn" type="button">
@@ -1922,7 +1922,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v58</div>
+    <div class="ver" aria-hidden="true">v59</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2243,16 +2243,44 @@
         }
         return games;
       }
-      /* 운세 조합: 생년월일과 오늘 날짜(일진)로 '오늘의 운세 숫자' 12개를 정하고(하루 동안 같음),
-         줄마다 2~3개씩 나눠 넣은 뒤 나머지는 겹치지 않는 무작위 숫자로 채움. 재미로 보는 방식이고 당첨 확률은 같아요. */
+      /* 운세 조합: 생년월일과 오늘 날짜(일진)로 '오늘의 운세 숫자' 15개를 정하고(하루 동안 같음),
+         줄마다 3개씩 나눠 넣은 뒤 나머지는 겹치지 않는 무작위 숫자로 채움. 재미로 보는 방식이고 당첨 확률은 같아요. */
+      /* 운세 숫자 고르는 법 (전통 수리 기준 · 재미로 보는 것):
+         ① 오행 수리(하도): 끝자리 1·6 수, 2·7 화, 3·8 목, 4·9 금, 5·0 토
+            - 내가 다스리는 기운(재성 = 재물) +3, 나를 낳아 주는 기운(인성) +2, 나와 같은 기운 +1, 내가 낳는 기운 +1, 나를 누르는 기운 -2
+            - 오늘 일진의 기운과 같으면 +1, 오늘 기운이 낳아 주는 기운이면 +1
+         ② 지지 수리: 1 자(쥐) … 12 해(돼지), 13부터 다시 자
+            - 내 띠와 육합 +3, 삼합 +2, 같은 띠 +1, 충 -3, 원진 -2 / 오늘 일진과 합 +1, 충 -1
+         점수가 높은 순으로 15개. 같은 점수는 생일·날짜로 순서를 정함(하루 동안 같음). */
+      const EL_NAME = ['목', '화', '토', '금', '수'];
+      const DIGIT_EL = [2, 4, 1, 0, 3, 2, 4, 1, 0, 3];   // 끝자리 0~9 → 오행
       function fortuneNumbers(b) {
         const k = kstNow(), y = k.getUTCFullYear(), m = k.getUTCMonth() + 1, d = k.getUTCDate();
-        const dp = dayPillar(y, m, d);
+        const me = birthInfo(b), mine = STEM_EL[me.stem];
+        const dp = dayPillar(y, m, d), dayEl = STEM_EL[dp % 10], dayBr = dp % 12;
+        const wealth = (mine + 2) % 5, helper = (mine + 4) % 5, child = (mine + 1) % 5, press = (mine + 3) % 5;
+        const mix = (h) => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
         const all = [];
-        const mix = (h) => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };   // 숫자가 한쪽으로 쏠리지 않게 고르게 섞음
-        for (let n = MIN; n <= MAX; n++) all.push({ n, h: mix(hashInt(`${n}#${b.ymd}|${b.cal}|${y}-${m}-${d}`)) });
-        all.sort((p, q) => q.h - p.h || p.n - q.n);
-        return { nums: all.slice(0, 12).map(x => x.n).sort((a, b) => a - b), day: STEMS[dp % 10] + BRANCHES[dp % 12], date: `${m}월 ${d}일` };
+        for (let n = MIN; n <= MAX; n++) {
+          const e = DIGIT_EL[n % 10], br = (n - 1) % 12;
+          let sc = 0;
+          sc += e === wealth ? 3 : e === helper ? 2 : e === mine ? 1 : e === child ? 1 : e === press ? -2 : 0;
+          if (e === dayEl) sc += 1; else if ((dayEl + 1) % 5 === e) sc += 1;
+          sc += { hap: 3, samhap: 2, same: 1, chung: -3, wonjin: -2, '': 0 }[branchRel(me.branch, br)];
+          sc += { hap: 1, samhap: 1, chung: -1, same: 0, wonjin: 0, '': 0 }[branchRel(dayBr, br)];
+          all.push({ n, sc, t: mix(hashInt(`${n}#${b.ymd}|${b.cal}|${y}-${m}-${d}`)) });
+        }
+        all.sort((p, q) => q.sc - p.sc || q.t - p.t);
+        const hapBr = YUKHAP[me.branch], samBr = [0, 1, 2].map(i => (me.branch + 4 * i) % 12).filter(x => x !== me.branch);
+        return {
+          nums: all.slice(0, 15).map(x => x.n).sort((a, b) => a - b),
+          day: STEMS[dp % 10] + BRANCHES[dp % 12], date: `${m}월 ${d}일`,
+          who: `${STEMS[me.stem]}${BRANCHES[me.branch]}년생 ${ANIMALS[me.branch]}띠 · ${EL_NAME[mine]} 기운`,
+          wealth: EL_NAME[wealth], helper: EL_NAME[helper],
+          wealthDigits: DIGIT_EL.map((e, i) => e === wealth ? i : -1).filter(i => i >= 0).join('·'),
+          helperDigits: DIGIT_EL.map((e, i) => e === helper ? i : -1).filter(i => i >= 0).join('·'),
+          friends: [hapBr, ...samBr].map(x => ANIMALS[x]).join('·')
+        };
       }
       function makeFortuneGames(lucky) {
         const set = new Set(lucky);
@@ -2559,7 +2587,7 @@
         if (drawMode === 'fortune') {
           let has = false;
           try { has = !!store.get('lucky-lotto-birth-v1', null); } catch (e) {}   // 안내 글 때문에 앱이 멈추지 않게
-          hint = '생년월일과 오늘 일진으로 정한 운세 숫자를 넣어서 짜요 (재미로 보는 방식)' + (has ? '' : ' · 아래 오늘의 로또운에 생년월일을 먼저 넣어 주세요');
+          hint = '내 띠·오행과 오늘 일진에 맞는 운세 숫자를 줄마다 3개씩 넣어서 짜요 (재미로 보는 방식)' + (has ? '' : ' · 아래 오늘의 로또운에 생년월일을 먼저 넣어 주세요');
         }
         $('modeHint').textContent = hint;
         $('inputCard').style.opacity = drawMode === 'mine' ? '' : '.55';
@@ -3127,7 +3155,12 @@
           const distinct = new Set(games.flat()).size;
           const sn = $('spreadNote');
           $('starLegend').textContent = fortune ? '표시는 오늘의 운세 숫자예요' : '표시는 내가 입력한 숫자에서 나온 번호예요';
-          if (fortune) sn.innerHTML = `<b>오늘의 운세 숫자 12개</b>: ${fortune.nums.join(' · ')}<br>생년월일과 오늘(${fortune.date} · ${fortune.day}일) 일진으로 정한 숫자예요. 줄마다 2~3개씩 나눠 넣고 나머지는 무작위로 채웠어요. 오늘 하루는 운세 숫자가 같고, 날이 바뀌면 달라져요.<br>재미로 보는 방식이에요. 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.`;
+          if (fortune) sn.innerHTML = `<b>오늘의 운세 숫자 15개</b>: ${fortune.nums.join(' · ')}<br>` +
+            `<b>${fortune.who}</b> · 오늘은 ${fortune.date} <b>${fortune.day}일</b><br>` +
+            `· 재물 기운은 <b>${fortune.wealth}</b>(끝자리 ${fortune.wealthDigits}), 나를 돕는 기운은 <b>${fortune.helper}</b>(끝자리 ${fortune.helperDigits})<br>` +
+            `· 내 띠와 합이 맞는 띠는 <b>${fortune.friends}</b> (숫자 1~12를 쥐~돼지 순으로, 13부터 다시 쥐)<br>` +
+            `· 여기에 오늘 일진과 맞는 숫자를 더하고, 띠·일진과 부딪히는 숫자는 뺐어요<br>` +
+            `줄마다 운세 숫자를 3개씩 넣고 나머지는 무작위로 채웠어요. 전통 수리로 풀어 본 재미용이고, 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.`;
           else if (mineMode) sn.innerHTML = `<b>내 숫자 ${built.mine.size}개</b>로 5줄을 짰어요` + (built.mine.size < PICK ? ` (6개보다 적어서 모자란 칸은 무작위로 채웠어요)` : built.mine.size === PICK ? ` (똑같은 줄이 되지 않게 줄마다 한 칸은 무작위로 바꿨어요)` : '') + `. 5줄에 들어간 숫자는 모두 <b>${distinct}개</b>예요.<br>같은 숫자가 여러 줄에 들어가서, 내 숫자가 맞으면 여러 줄이 함께 맞고 빗나가면 함께 빗나가요. 한 줄 한 줄의 당첨 확률은 어떤 번호든 똑같아요.`;
           else sn.innerHTML = `5줄이 <b>서로 다른 숫자 ${distinct}개</b>를 덮도록 겹치지 않게 나눠 담았어요.` +
             (distinct >= 30 ? ' 이렇게 사면 5줄 중 <b>한 줄이라도 5등 이상</b>이 될 가능성이 약 12%(8번에 1번꼴)예요.' : '') +
