@@ -1877,6 +1877,13 @@
         <div class="rank-foot" id="rankFoot"></div>
       </section>
 
+      <section class="panel" id="recordCard" style="margin-top:14px" hidden>
+        <h3 class="panel-title">내 성적표</h3>
+        <p class="panel-sub" id="recordSub"></p>
+        <div class="bt-sum" id="recordSum"></div>
+        <div id="recordBody" style="font-size:.9rem;line-height:1.65;color:var(--sub);margin-top:10px"></div>
+      </section>
+
       <section class="panel" style="margin-top:14px">
         <div class="label-row">
           <h2>내가 저장한 번호</h2>
@@ -1928,7 +1935,7 @@
     <p>모든 번호의 당첨 확률은 같아요 · 재미로 즐겨주세요 🍀</p>
     <p class="fine">이 앱은 동행복권·복권위원회와 관련 없는 개인이 만든 앱이며, 복권을 팔거나 구매를 대행하지 않아요. 당첨 여부는 동행복권 공식 발표로 꼭 확인하세요. 복권은 만 19세 이상만 구매할 수 있어요 · 도박 문제 상담 ☎ 1336</p>
     <button type="button" class="info-link" id="infoBtn">앱 정보 · 개인정보처리방침</button>
-    <div class="ver" aria-hidden="true">v61</div>
+    <div class="ver" aria-hidden="true">v62</div>
   </footer>
 
   <div class="sheet" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -3389,6 +3396,7 @@
         renderDrawCard(checkRound, draw);
         renderRankTable(checkRound, draw, allGames);
         renderTickets(tickets, draw);
+        try { renderRecord(); } catch (e) { $('recordCard').hidden = true; }
         $('myCount').textContent = `${checkRound}회 · ${allGames.length}줄`;
       }
 
@@ -3501,6 +3509,34 @@
             confetti(window.innerWidth / 2, Math.min(window.innerHeight - 120, Math.max(80, rect.top + 30)), best <= 3 ? 80 : 40);
           }, 250);
         }
+      }
+
+      // 내 성적표: 저장한 번호 전체(추첨이 끝난 회차)를 모아 실제로 얼마나 맞았는지 보여 줌
+      function renderRecord() {
+        const card = $('recordCard');
+        const counts = [0, 0, 0, 0, 0, 0];
+        let done = 0, wait = 0;
+        const roundsDone = new Set();
+        getTickets().forEach(t => {
+          const d = draws[t.round];
+          if (!d) { wait += t.games.length; return; }
+          roundsDone.add(t.round);
+          t.games.forEach(g => { counts[rankOf(g, d)]++; done++; });
+        });
+        if (!done) { card.hidden = true; return; }
+        const won = done - counts[0];
+        const rate = (won / done * 100).toFixed(1);
+        const spent = done * 1000, fixed = counts[5] * 5000 + counts[4] * 50000, big = counts[1] + counts[2] + counts[3];
+        const won0 = n => n.toLocaleString('ko-KR');
+        $('recordSub').textContent = `추첨이 끝난 ${roundsDone.size}개 회차 · 저장한 ${won0(done)}줄 기준` + (wait ? ` (결과 대기 ${won0(wait)}줄 제외)` : '');
+        $('recordSum').innerHTML = [1, 2, 3, 4, 5].map(k => `<div class="${counts[k] ? 'on' : ''}"><b>${counts[k]}</b><span>${k}등</span></div>`).join('');
+        $('recordBody').innerHTML =
+          `<b style="color:var(--ink)">${won0(done)}줄</b> 중 <b style="color:${won ? 'var(--win)' : 'var(--ink)'}">${won0(won)}줄</b> 당첨 · 적중률 <b style="color:var(--ink)">${rate}%</b><br>` +
+          `어떤 번호든 한 줄이 5등 이상이 될 확률은 2.4%라서, ${won0(done)}줄이면 보통 <b>${(done * 0.0238).toFixed(1)}줄</b>쯤 맞아요.<br>` +
+          `쓴 돈 <b style="color:var(--ink)">${won0(spent)}원</b>(줄당 1,000원) · 4·5등 당첨금 <b style="color:var(--ink)">${won0(fixed)}원</b>` +
+          (big ? ` + 1~3등 ${big}줄(금액은 회차마다 달라요)` : '') +
+          `<br><span style="font-size:.82rem">줄 수가 적을 때는 운에 따라 크게 달라져요. 번호 고르는 방식이 확률을 바꾸지는 않아요.</span>`;
+        card.hidden = false;
       }
 
       function renderTickets(tickets, draw) {
